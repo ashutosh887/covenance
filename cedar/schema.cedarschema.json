@@ -1,0 +1,28 @@
+{
+  "TaintTrace": {
+    "entityTypes": {
+      "Repo": { "shape": { "type": "Record", "attributes": {} } },
+      "License": {
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "spdx": { "type": "String", "required": true },
+            "family": { "type": "String", "required": true }
+          }
+        }
+      }
+    },
+    "actions": {
+      "distribute": {
+        "appliesTo": {
+          "principalTypes": ["Repo"],
+          "resourceTypes": ["License"],
+          "context": {
+            "type": "Record",
+            "attributes": { "distribution": { "type": "String", "required": true } }
+          }
+        }
+      }
+    }
+  }
+}

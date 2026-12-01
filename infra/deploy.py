@@ -1,0 +1,251 @@
+import io
+import json
+import os
+import pathlib
+import time
+import zipfile
+
+import boto3
+from botocore.exceptions import ClientError
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+REGION = os.environ.get("AWS_REGION", "us-east-1")
+PREFIX = "tainttrace"
+MODEL = os.environ.get("TT_MODEL", "us.anthropic.claude-sonnet-5")
+STATE = ROOT / "infra" / "state.json"
+
+vp = boto3.client("verifiedpermissions", region_name=REGION)
+iam = boto3.client("iam", region_name=REGION)
+lam = boto3.client("lambda", region_name=REGION)
+ctl = boto3.client("bedrock-agentcore-control", region_name=REGION)
+acct = boto3.client("sts", region_name=REGION).get_caller_identity()["Account"]
+
+state = json.loads(STATE.read_text()) if STATE.exists() else {}
+
+
+def save():
+    STATE.write_text(json.dumps(state, indent=2))
+
+
+def log(msg):
+    print(time.strftime("%H:%M:%S"), msg, flush=True)
+
+
+def policy_store():
+    for s in vp.list_policy_stores()["policyStores"]:
+        if s.get("description") == f"{PREFIX} licence rules":
+            sid = s["policyStoreId"]
+            break
+    else:
+        sid = vp.create_policy_store(
+            validationSettings={"mode": "STRICT"}, description=f"{PREFIX} licence rules"
+        )["policyStoreId"]
+        log(f"created policy store {sid}")
+    schema = (ROOT / "cedar" / "schema.cedarschema.json").read_text()
+    vp.put_schema(policyStoreId=sid, definition={"cedarJson": schema})
+    existing = {}
+    for p in vp.list_policies(policyStoreId=sid)["policies"]:
+        stmt = vp.get_policy(policyStoreId=sid, policyId=p["policyId"])["definition"]["static"]["statement"]
+        existing[stmt.strip()] = p["policyId"]
+    for f in sorted((ROOT / "cedar").glob("R*.cedar")):
+        stmt = f.read_text().strip()
+        if stmt not in existing:
+            vp.create_policy(policyStoreId=sid, definition={"static": {"statement": stmt}})
+            log(f"created policy {f.name}")
+    state["policy_store_id"] = sid
+    state["policy_store_arn"] = f"arn:aws:verifiedpermissions::{acct}:policy-store/{sid}"
+    save()
+
+
+def role(name, service, inline_policy, managed=()):
+    trust = {
+        "Version": "2012-10-17",
+        "Statement": [{"Effect": "Allow", "Principal": {"Service": service}, "Action": "sts:AssumeRole"}],
+    }
+    try:
+        arn = iam.create_role(RoleName=name, AssumeRolePolicyDocument=json.dumps(trust))["Role"]["Arn"]
+        log(f"created role {name}")
+        fresh = True
+    except ClientError as e:
+        if e.response["Error"]["Code"] != "EntityAlreadyExists":
+            raise
+        arn = iam.get_role(RoleName=name)["Role"]["Arn"]
+        fresh = False
+    attached = {p["PolicyArn"] for p in iam.list_attached_role_policies(RoleName=name)["AttachedPolicies"]}
+    for m in managed:
+        if m not in attached:
+            iam.attach_role_policy(RoleName=name, PolicyArn=m)
+    try:
+        current = iam.get_role_policy(RoleName=name, PolicyName="inline")["PolicyDocument"]
+    except iam.exceptions.NoSuchEntityException:
+        current = None
+    if current != inline_policy:
+        iam.put_role_policy(RoleName=name, PolicyName="inline", PolicyDocument=json.dumps(inline_policy))
+        log(f"updated policy on {name}")
+        time.sleep(8)
+    elif fresh:
+        time.sleep(8)
+    return arn
+
+
+def check_edge_lambda():
+    name = f"{PREFIX}-check-edge"
+    policy = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Action": ["verifiedpermissions:IsAuthorized", "verifiedpermissions:GetPolicy"],
+                "Resource": state["policy_store_arn"],
+            }
+        ],
+    }
+    arn_role = role(
+        f"{PREFIX}-check-edge-role",
+        "lambda.amazonaws.com",
+        policy,
+        ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"],
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in (ROOT / "lambda" / "check_edge").glob("*.py"):
+            z.write(f, f.name)
+    code = buf.getvalue()
+    env = {"Variables": {"POLICY_STORE_ID": state["policy_store_id"]}}
+    try:
+        lam.get_function(FunctionName=name)
+        lam.update_function_code(FunctionName=name, ZipFile=code)
+        lam.get_waiter("function_updated").wait(FunctionName=name)
+        lam.update_function_configuration(FunctionName=name, Environment=env, Timeout=15)
+    except lam.exceptions.ResourceNotFoundException:
+        lam.create_function(
+            FunctionName=name, Runtime="python3.12", Role=arn_role, Handler="handler.handler",
+            Code={"ZipFile": code}, Timeout=15, MemorySize=256, Environment=env,
+        )
+        log(f"created lambda {name}")
+    lam.get_waiter("function_active_v2").wait(FunctionName=name)
+    state["check_edge_arn"] = lam.get_function(FunctionName=name)["Configuration"]["FunctionArn"]
+    save()
+
+
+TOOL = {
+    "name": "check_edge",
+    "description": (
+        "Ask the licence policy engine whether one import edge may ship in a distributed product. "
+        "Returns decision ALLOW or DENY and the rule id that decided. Never guess a decision; call this."
+    ),
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "file": {"type": "string", "description": "path of the importing file"},
+            "dependency": {"type": "string", "description": "name of the imported package or file"},
+            "spdx_id": {"type": "string", "description": "SPDX licence id read from the dependency's own licence file"},
+            "distribution": {"type": "string", "description": "distributed or internal"},
+        },
+        "required": ["file", "dependency", "spdx_id", "distribution"],
+    },
+}
+
+
+def gateway():
+    grole = role(
+        f"{PREFIX}-gateway-role",
+        "bedrock-agentcore.amazonaws.com",
+        {
+            "Version": "2012-10-17",
+            "Statement": [{"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": state["check_edge_arn"]}],
+        },
+    )
+    gw = next((g for g in ctl.list_gateways()["items"] if g["name"] == f"{PREFIX}-gw"), None)
+    if not gw:
+        gw = ctl.create_gateway(
+            name=f"{PREFIX}-gw", roleArn=grole, protocolType="MCP", authorizerType="AWS_IAM",
+            description="TaintTrace tool gateway",
+        )
+        log("created gateway")
+    gid = gw["gatewayId"]
+    while True:
+        g = ctl.get_gateway(gatewayIdentifier=gid)
+        if g["status"] in ("READY", "FAILED"):
+            break
+        time.sleep(4)
+    assert g["status"] == "READY", g
+    state["gateway_id"], state["gateway_arn"] = gid, g["gatewayArn"]
+    state["gateway_url"] = g.get("gatewayUrl")
+    tgt = next((t for t in ctl.list_gateway_targets(gatewayIdentifier=gid)["items"] if t["name"] == "check-edge"), None)
+    if not tgt:
+        for attempt in range(8):
+            try:
+                ctl.create_gateway_target(
+                    gatewayIdentifier=gid, name="check-edge",
+                    targetConfiguration={"mcp": {"lambda": {"lambdaArn": state["check_edge_arn"],
+                                                            "toolSchema": {"inlinePayload": [TOOL]}}}},
+                    credentialProviderConfigurations=[{"credentialProviderType": "GATEWAY_IAM_ROLE"}],
+                )
+                break
+            except ctl.exceptions.ValidationException as e:
+                if "lacks permission" not in str(e) or attempt == 7:
+                    raise
+                time.sleep(10)
+        log("created gateway target")
+    save()
+
+
+SYSTEM_PROMPT = (ROOT / "agent" / "system_prompt.txt").read_text() if (ROOT / "agent" / "system_prompt.txt").exists() else (
+    "You are a licence due-diligence agent. For every import edge you are given, call the check_edge tool "
+    "and report its decision and rule_id verbatim. Never decide a licence question yourself."
+)
+
+
+def harness():
+    hrole = role(
+        f"{PREFIX}-harness-role",
+        "bedrock-agentcore.amazonaws.com",
+        {
+            "Version": "2012-10-17",
+            "Statement": [
+                {"Effect": "Allow", "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+                 "Resource": "*"},
+                {"Effect": "Allow", "Action": "bedrock-agentcore:InvokeGateway", "Resource": state["gateway_arn"]},
+                {"Effect": "Allow", "Action": "bedrock-agentcore:*",
+                 "Resource": f"arn:aws:bedrock-agentcore:{REGION}:{acct}:memory/*"},
+                {"Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+                 "Resource": "*"},
+            ],
+        },
+    )
+    name = f"{PREFIX}_agent"
+    kwargs = dict(
+        executionRoleArn=hrole,
+        model={"bedrockModelConfig": {"modelId": MODEL, "temperature": 0.0}},
+        systemPrompt=[{"text": SYSTEM_PROMPT}],
+        tools=[{"type": "agentcore_gateway", "name": "licence_policy",
+                "config": {"agentCoreGateway": {"gatewayArn": state["gateway_arn"], "outboundAuth": {"awsIam": {}}}}}],
+        allowedTools=["@licence_policy/check_edge"],
+    )
+    h = next((x for x in ctl.list_harnesses()["harnesses"] if x["harnessName"] == name), None)
+    if not h:
+        h = ctl.create_harness(harnessName=name, **kwargs)["harness"]
+        log("created harness")
+    else:
+        ctl.update_harness(harnessId=h["harnessId"], **kwargs)
+        log("updated harness")
+    hid = h["harnessId"]
+    for _ in range(120):
+        g = ctl.get_harness(harnessId=hid)["harness"]
+        log(f"harness status {g['status']}")
+        if g["status"] in ("READY", "CREATE_FAILED", "UPDATE_FAILED"):
+            break
+        time.sleep(10)
+    assert g["status"] == "READY", g.get("failureReason", g)
+    state["harness_id"], state["harness_arn"] = hid, g["arn"]
+    save()
+
+
+if __name__ == "__main__":
+    policy_store()
+    check_edge_lambda()
+    gateway()
+    harness()
+    log("deployed")
+    print(json.dumps({k: v for k, v in state.items() if k != "gateway_url"}, indent=2))
