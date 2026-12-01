@@ -370,7 +370,7 @@ To rerun the measurements:
 
 ## Cost
 
-Idle cost is [PENDING: idle cost]. Nothing runs between scans. The Lambdas, the gateway, the policy store and the harness bill on use, and the two buckets hold small objects. The model calls go to one open-weight model on the account's credits.
+Idle cost. Nothing runs between scans, and nothing holds capacity by the hour. The Lambdas, the gateway, the policy store and the harness bill per request. The 2 Lambdas have 0 provisioned concurrency, the 2 buckets hold 4.6 MB and the logs hold 0.19 MB. Besides that storage, the one monthly charge is the Secrets Manager secret that stores the model key. The model calls go to one open-weight model on the account's credits.
 
 ## Layout
 

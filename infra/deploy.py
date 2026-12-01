@@ -365,8 +365,6 @@ def harness():
                               f"arn:aws:bedrock-agentcore:{REGION}:{acct}:workload-identity-directory/default*"]},
                 {"Effect": "Allow", "Action": "secretsmanager:GetSecretValue", "Resource": state["model_key_secret_arn"]},
                 {"Effect": "Allow", "Action": "bedrock-agentcore:InvokeGateway", "Resource": state["gateway_arn"]},
-                {"Effect": "Allow", "Action": "bedrock-agentcore:*",
-                 "Resource": f"arn:aws:bedrock-agentcore:{REGION}:{acct}:memory/*"},
                 {"Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
                  "Resource": f"arn:aws:logs:{REGION}:{acct}:log-group:/aws/bedrock-agentcore/*"},
             ],
