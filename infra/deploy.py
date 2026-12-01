@@ -203,9 +203,8 @@ TOOL = {
         "properties": {
             "scan_id": {"type": "string", "description": "scan identifier"},
             "edge_ids": {"type": "array", "items": {"type": "string"}, "description": "edge ids to decide"},
-            "distribution": {"type": "string", "description": "distributed or internal"},
         },
-        "required": ["scan_id", "edge_ids", "distribution"],
+        "required": ["scan_id", "edge_ids"],
     },
 }
 

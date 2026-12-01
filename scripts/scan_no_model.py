@@ -17,14 +17,14 @@ s3 = boto3.client("s3", region_name=REGION)
 lam = boto3.client("lambda", region_name=REGION)
 
 
-def scan(fixture, distribution="distributed"):
+def scan(fixture):
     scan_id = f"{fixture}-{int(time.time())}"
     edges = walk(ROOT / "fixtures" / fixture)
     s3.put_object(Bucket=BUCKET, Key=f"scans/{scan_id}/edges.json", Body=json.dumps(edges).encode())
     started = time.time()
     resp = lam.invoke(
         FunctionName="tainttrace-check-edge",
-        Payload=json.dumps({"scan_id": scan_id, "distribution": distribution}).encode(),
+        Payload=json.dumps({"scan_id": scan_id}).encode(),
     )
     out = json.loads(resp["Payload"].read())
     return {"fixture": fixture, "mode": "no_model", "scan_id": scan_id, "seconds": round(time.time() - started, 3),

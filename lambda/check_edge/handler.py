@@ -3,6 +3,7 @@ import os
 import re
 
 import boto3
+from botocore.exceptions import ClientError
 
 from licenses import family_of
 
@@ -27,6 +28,17 @@ def _load_edges(scan_id):
         raise ValueError("bad scan_id")
     body = s3.get_object(Bucket=BUCKET, Key=f"scans/{scan_id}/edges.json")["Body"].read()
     return {e["edge_id"]: e for e in json.loads(body)}
+
+
+def _distribution(scan_id):
+    try:
+        body = s3.get_object(Bucket=BUCKET, Key=f"scans/{scan_id}/context.json")["Body"].read()
+    except ClientError as e:
+        if e.response["Error"]["Code"] not in ("NoSuchKey", "AccessDenied"):
+            raise
+        return "distributed"
+    value = json.loads(body).get("distribution")
+    return value if value in ("distributed", "internal") else "distributed"
 
 
 def _entity(spdx):
@@ -67,10 +79,8 @@ def _decide(edges, distribution):
 
 
 def handler(event, context):
-    distribution = event.get("distribution", "distributed")
-    if distribution not in ("distributed", "internal"):
-        distribution = "distributed"
     known = _load_edges(str(event["scan_id"]))
+    distribution = _distribution(str(event["scan_id"]))
     wanted = event.get("edge_ids") or list(known)
     missing = [i for i in wanted if i not in known]
     selected = [known[i] for i in wanted if i in known]

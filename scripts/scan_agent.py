@@ -17,6 +17,7 @@ ACCOUNT = boto3.client("sts", region_name=REGION).get_caller_identity()["Account
 BUCKET = f"tainttrace-scans-{ACCOUNT}"
 MODEL = os.environ.get("TT_MODEL", "openai.gpt-oss-120b")
 s3 = boto3.client("s3", region_name=REGION)
+lam = boto3.client("lambda", region_name=REGION)
 
 
 def repo_text(path):
@@ -41,6 +42,15 @@ def tool_results(events):
     return found, "".join(answer)
 
 
+def completeness_gate(scan_id, edges, checked):
+    unchecked = [e["edge_id"] for e in edges if e["edge_id"] not in checked]
+    if not unchecked:
+        return []
+    resp = lam.invoke(FunctionName="tainttrace-check-edge",
+                      Payload=json.dumps({"scan_id": scan_id, "edge_ids": unchecked}).encode())
+    return [dict(r, checked_by="completeness-gate") for r in json.loads(resp["Payload"].read())["results"]]
+
+
 def scan(fixture, mode):
     path = ROOT / "fixtures" / fixture
     edges = walk(path)
@@ -49,9 +59,13 @@ def scan(fixture, mode):
     prompt = (f"Scan id {scan_id}. Edge ids: {', '.join(e['edge_id'] for e in edges)}. "
               f"Check every edge and report each decision with its rule id.\n\nRepository contents:\n{repo_text(path)}")
     started = time.time()
-    results, answer = tool_results(invoke(prompt))
+    agent_results, answer = tool_results(invoke(prompt))
+    by_edge = {r["edge_id"]: dict(r, checked_by="agent") for r in agent_results}
+    gate = completeness_gate(scan_id, edges, by_edge)
+    results = list(by_edge.values()) + gate
     return {"fixture": fixture, "mode": mode, "model": MODEL, "scan_id": scan_id,
             "seconds": round(time.time() - started, 3), "edges": len(edges),
+            "agent_checked": len(by_edge), "gate_checked": len(gate),
             "results": results, "answer": answer}
 
 
@@ -59,7 +73,7 @@ if __name__ == "__main__":
     mode, out = sys.argv[1], ROOT / "results" / f"{sys.argv[1]}.jsonl"
     for fixture in sys.argv[2:]:
         row = scan(fixture, mode)
-        print(json.dumps({k: row[k] for k in ("fixture", "seconds", "edges")},),
-              [(r["dependency"], r["decision"], r["rule_id"]) for r in row["results"]])
+        print(json.dumps({k: row[k] for k in ("fixture", "seconds", "edges", "agent_checked", "gate_checked")}),
+              [(r["dependency"], r["decision"], r["rule_id"], r["checked_by"]) for r in row["results"]])
         with out.open("a") as f:
             f.write(json.dumps(row) + "\n")
