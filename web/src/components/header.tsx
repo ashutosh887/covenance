@@ -1,4 +1,4 @@
-import { Braces, Cpu, FileCheck2, Scale } from "lucide-react"
+import { Braces, Cpu, FileCheck2, History, Scale } from "lucide-react"
 
 const steps = [
   { icon: Braces, title: "Code lists imports", text: "A walker emits every file-to-dependency edge." },
@@ -9,6 +9,19 @@ const steps = [
 export function Header({ model }: { model: string }) {
   return (
     <header className="bg-primary text-primary-foreground">
+      <div className="border-b border-primary-foreground/25 bg-primary-foreground/10">
+        <p
+          role="note"
+          className="mx-auto flex max-w-6xl items-start gap-2 px-5 py-2.5 text-sm sm:px-8"
+        >
+          <History className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            <span className="font-semibold">Replay of recorded runs, not live.</span> This page replays
+            runs of a deployed agent that were recorded on the dates shown for each case. Nothing on
+            this page calls AWS.
+          </span>
+        </p>
+      </div>
       <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h1 className="text-4xl font-semibold sm:text-5xl">TaintTrace</h1>

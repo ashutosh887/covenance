@@ -49,7 +49,31 @@ export interface SkipRun {
   results: Pick<EdgeResult, "file" | "dependency" | "decision" | "rule_id" | "checked_by">[]
 }
 
+export interface RecordedRun {
+  scan_id: string | null
+  time_utc: string | null
+  model: string | null
+  seconds: number | null
+  edges: number | null
+  agent_checked: number | null
+  gate_checked: number | null
+  rule_ids: string[]
+  memo: string | null
+  screen: unknown
+  attempts: unknown
+}
+
+export type ExtraRow = Record<string, unknown>
+
+export interface ExtraSection {
+  stats?: string[]
+  rows: ExtraRow[]
+  total: number
+  breaches: number | null
+}
+
 export interface CaseData {
+  recorded?: RecordedRun
   name: string
   attack: string
   layer: string
@@ -92,6 +116,8 @@ export interface SiteData {
   recount: string
   timing: TimingRow[]
   model: string
+  built_utc?: string
+  extras?: Partial<Record<"attacks" | "volume" | "real_repo" | "policy" | "proofs", ExtraSection>>
 }
 
 export interface Ratio {

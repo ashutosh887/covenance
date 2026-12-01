@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { CaseReview } from "@/components/case-review"
+import { ExtraSections } from "@/components/extra-sections"
 import { Header } from "@/components/header"
 import { Headline } from "@/components/headline"
 import { ScancodeTable, StressTable, TimingTable } from "@/components/overview-tables"
@@ -88,6 +89,18 @@ function Review({ site, headline }: Loaded) {
               </Tabs>
             </CardContent>
           </Card>
+        </section>
+        <ExtraSections extras={site.extras ?? {}} />
+        <section aria-labelledby="check-title" className="space-y-2">
+          <h2 id="check-title" className="text-2xl font-semibold">
+            How to check it yourself
+          </h2>
+          <p className="max-w-3xl text-sm">
+            Every number above is printed by one script from the recorded rows. In the TaintTrace
+            repository, run <code className="font-mono">python scripts/recount.py</code> and compare
+            its output with the full recount below. This page was built from those rows
+            {site.built_utc ? ` on ${site.built_utc}` : ""}.
+          </p>
         </section>
         <Collapsible className="rounded-md border bg-card">
           <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left font-medium">

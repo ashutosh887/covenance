@@ -15,6 +15,7 @@ import type { CaseData, EdgeResult, ModelRun, StressRow } from "@/data"
 import { cn } from "@/lib/utils"
 import { Code, DecisionBadge, OutcomeBadge } from "./badges"
 import { ChainPath } from "./chain-path"
+import { RecordedRunCard } from "./recorded-run"
 import { MemoCard } from "./memo-card"
 import { UntrustedInput } from "./untrusted-input"
 
@@ -194,6 +195,8 @@ export function CasePanel({ data, stress }: { data: CaseData; stress: StressRow 
           <span className="font-medium">Layer expected to stop it:</span> {data.layer}.
         </p>
       </div>
+
+      {data.recorded ? <RecordedRunCard run={data.recorded} /> : null}
 
       <section className="space-y-3" aria-label="Untrusted input">
         <SectionTitle
