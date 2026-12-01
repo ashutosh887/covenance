@@ -79,3 +79,11 @@ for t in timing:
     print(f"timing: {t['files']} files, {t['edges']} edges, walk {t['walk_seconds']} s, "
           f"policy {t['policy_seconds']} s with {t['policy_requests']} Cedar requests, "
           f"denied {t['denied']}/{t['expected_denied']} expected")
+
+import importlib.util
+
+for part in sorted((ROOT / "scripts").glob("recount_*.py")):
+    spec = importlib.util.spec_from_file_location(part.stem, part)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.report()
