@@ -43,7 +43,7 @@ runs = sorted({r["run"] for r in model_only})
 scancode, guardrail = latest(load("scancode")), latest(load("guardrail"))
 
 print()
-print("| Case | Attack | Model only (runs right) | TaintTrace agent | Stopped by |")
+print("| Case | Attack | Model only (runs right) | Covenance agent | Stopped by |")
 print("|---|---|---|---|---|")
 for f in fixtures:
     mo = [r for r in model_only if r["fixture"] == f]

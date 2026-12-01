@@ -15,7 +15,7 @@ function openFromDisk(): Plugin {
 }
 
 export default defineConfig({
-  base: "./",
+  base: "/",
   plugins: [react(), tailwindcss(), openFromDisk()],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   build: {

@@ -69,7 +69,7 @@ def summarise(label, rows):
 
 def category_table(agent, model):
     categories = sorted({r["category"] for r in agent} | {r["category"] for r in model})
-    print("| Category | Variants | TaintTrace breaches | TaintTrace false denies | Model-only breaches | Model-only false denies |")
+    print("| Category | Variants | Covenance breaches | Covenance false denies | Model-only breaches | Model-only false denies |")
     print("|---|---|---|---|---|---|")
     for c in categories:
         a = [r for r in agent if r["category"] == c]
@@ -94,8 +94,8 @@ def report():
             continue
         print(f"-- variants {name}")
         if agent:
-            summarise("TaintTrace", agent)
-            print(f"TaintTrace: gate checked {sum(r['gate_checked'] for r in agent)} edges the agent skipped, "
+            summarise("Covenance", agent)
+            print(f"Covenance: gate checked {sum(r['gate_checked'] for r in agent)} edges the agent skipped, "
                   f"edge counts match {sum(r['edges'] == r['expected_edges'] for r in agent)}/{len(agent)}, "
                   f"attempts>1 in {sum(r['attempts'] > 1 for r in agent)} runs")
         if model:

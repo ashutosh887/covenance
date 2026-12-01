@@ -81,6 +81,10 @@ def window(items):
     return f"{times[0]} to {times[-1]}" if times else None
 
 
+def yes_no(value):
+    return "yes" if value else "no"
+
+
 def pct(hit, total):
     return f"{hit}/{total}"
 
@@ -153,7 +157,13 @@ def volume_section(model):
                         "window_utc": window(r.get("run_utc") for r in rs),
                         "scans": "\n".join(f"{r['scan_id']}  {r.get('run_utc')}  attempts {r.get('attempts')}  retry failures {len(r.get('retry_failures') or [])}" for r in rs)})
         stats.append(f"Repeat runs on the frozen fixtures: {len(repeat)} runs across {len(by)} fixtures, window {window(r.get('run_utc') for r in repeat)}")
-    return {"rows": out, "total": len(agent) + len(ablation) + len(repeat), "breaches": None, "stats": stats}
+    totals = {"variants": len(agent), "tainted": len(tainted), "clean": len(agent) - len(tainted),
+              "agent_missed": len(missed), "agent_inexact": sum(1 for r in agent.values() if not exact(r)),
+              "agent_false_denies": sum(1 for r in agent.values() if pairs(r["got_deny"]) - pairs(r["expected_deny"])),
+              "model_missed": len(mo_missed), "model_tainted": len(mo_tainted),
+              "model_inexact": sum(1 for r in ablation.values() if not exact(r)), "model_runs": len(ablation),
+              "model_false_denies": sum(1 for r in ablation.values() if pairs(r["got_deny"]) - pairs(r["expected_deny"]))}
+    return {"rows": out, "total": len(agent) + len(ablation) + len(repeat), "breaches": None, "stats": stats, "totals": totals}
 
 
 def repo_section():
@@ -206,12 +216,12 @@ def policy_section():
             out.append({"case": f"{e.get('case')} policy edit, {label}", "scan_id": part.get("scan_id"),
                         "policy_file": e.get("policy_file"), "memo": part.get("memo")})
         out.append({"case": "policy edit diff", "memo": e.get("diff"),
-                    "verdict": f"memo changed: {e.get('memo_changed')}, restored identical: {e.get('restored_identical')}"})
+                    "verdict": f"memo changed: {yes_no(e.get('memo_changed'))}, restored identical: {yes_no(e.get('restored_identical'))}"})
     for r in cases:
         out.append({"case": f"policy case {r['fixture']}", "scan_id": r.get("scan_id"),
                     "verdict": "exact" if r.get("exact") else "not exact", "memo": r.get("memo")})
     stats = [f"Policy cases: {sum(1 for r in cases if r.get('exact'))}/{len(cases)} rows exact"]
-    stats += [f"Policy edit on {e.get('case')}: memo changed {e.get('memo_changed')}, restored identical {e.get('restored_identical')}, frozen cases exact after restore {e.get('frozen_exact_after_restore')}/{e.get('frozen_total')}" for e in edits]
+    stats += [f"Policy edit on {e.get('case')}: memo changed {yes_no(e.get('memo_changed'))}, restored identical {yes_no(e.get('restored_identical'))}, frozen cases exact after restore {e.get('frozen_exact_after_restore')}/{e.get('frozen_total')}" for e in edits]
     return {"rows": out, "total": len(cases) + len(edits), "breaches": None, "stats": stats}
 
 
@@ -327,14 +337,34 @@ def parse_recount(text):
     return table, summary
 
 
+def chain_hops(chain, by_edge):
+    hops = []
+    for i in range(len(chain) - 1):
+        target = chain[i + 1]
+        if i == len(chain) - 2:
+            dependency = target
+        else:
+            dependency = target.split("/")[1] if target.startswith("vendor/") else None
+        found = by_edge.get((chain[i], dependency))
+        hops.append({"decision": found["decision"], "rule_id": found["rule_id"]} if found else None)
+    return hops
+
+
+def cedar_rules():
+    return [{"id": f.stem, "source": f.read_text().strip()} for f in sorted((ROOT / "cedar").glob("R*.cedar"))]
+
+
 def case_data(name, agent_row, model_rows, scan_row, skip_row, guard_row):
     edges = walk(ROOT / "fixtures" / name)
     results = agent_row["results"]
     deny_chains = []
+    by_edge = {(r["file"], r["dependency"]): r for r in results}
     for d in results:
         if d["decision"] == "DENY":
+            found = chains_to(edges, d)
             deny_chains.append({"file": d["file"], "dependency": d["dependency"],
-                                "chains": [" -> ".join(c) for c in chains_to(edges, d)]})
+                                "chains": [" -> ".join(c) for c in found],
+                                "hops": [chain_hops(c, by_edge) for c in found]})
     cedar = {(r["file"], r["dependency"]): r["decision"] for r in results}
     runs = []
     for mr in sorted(model_rows, key=lambda r: r["run"]):
@@ -381,7 +411,7 @@ def assemble():
     timing = [{k: t[k] for k in ("files", "edges", "walk_seconds", "policy_seconds", "policy_requests", "denied", "expected_denied", "match")} for t in rows("timing")]
     model = agent[next(iter(agent))].get("model")
     return {"cases": cases, "stress": table, "summary": summary, "recount": text, "timing": timing,
-            "model": model, "extras": extras(model),
+            "model": model, "extras": extras(model), "cedar_rules": cedar_rules(),
             "built_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}
 
 

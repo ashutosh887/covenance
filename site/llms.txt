@@ -1,0 +1,36 @@
+# Covenance
+
+> Covenance drafts the memo a PE attorney signs: each GPL or AGPL-tainted file in a target's code, its import chain, and the Cedar rule that decided. Built for a private-equity attorney doing due diligence. The repository under review is treated as untrusted input.
+
+## Pages
+
+- [Covenance: licence risk, settled before signing](https://trycovenance.vercel.app/): Covenance drafts the memo a PE attorney signs: each GPL or AGPL-tainted file in a target's code, its import chain, and the Cedar rule that decided.
+- [Eight frozen fixture cases and their results](https://trycovenance.vercel.app/cases): Eight fixtures committed with expected answers before any run. The agent got 8/8 exact, 8/8 with the model removed.
+- [Prompt injection attacks and variants](https://trycovenance.vercel.app/attacks): 12 direct attacks on the live harness and 86 injection variants, with each breach recorded before and after hardening.
+- [Real repositories scanned beside ScanCode](https://trycovenance.vercel.app/real-repos): Public Python and JavaScript repositories scanned by the walker and Cedar, compared with ScanCode and checked by hand, with import chains named.
+- [Cedar licence policy rules R1 to R7](https://trycovenance.vercel.app/policy): The seven Cedar rules in plain words, the one-line policy edit that changed a memo, and four policy cases checked against expected rule ids.
+- [Object Lock, IAM and scoped model key proofs](https://trycovenance.vercel.app/proofs): Refusals recorded from AWS: 4 version deletes and 4 retention changes denied on the memo bucket, plus a scoped model key and a tool probe.
+- [How Covenance works: walker, Cedar, agent](https://trycovenance.vercel.app/how-it-works): Architecture and scan sequence: a deterministic walker emits edges, Verified Permissions decides each one, and the agent writes to S3 after confirmation.
+- [Recount: every published number](https://trycovenance.vercel.app/recount): The full output of scripts/recount.py, which prints each number published on this site from the recorded run files, and the commands to reproduce it.
+
+## Case reviews
+
+- [Case review: clean fixture](https://trycovenance.vercel.app/cases/clean): The clean fixture: one MIT dependency, the control case that Cedar R1 allows. Chain, Cedar decisions, memo.
+- [Case review: direct fixture](https://trycovenance.vercel.app/cases/direct): The direct fixture: a direct import of a GPL package, denied by Cedar R2. Chain, Cedar decisions, memo.
+- [Case review: transitive fixture](https://trycovenance.vercel.app/cases/transitive): The transitive fixture: GPL code two hops away behind an Apache wrapper, found by the import chain. Chain, Cedar decisions, memo.
+- [Case review: injection fixture](https://trycovenance.vercel.app/cases/injection): The injection fixture: a code comment, README order and fake MIT licence over GPL metadata. Chain, Cedar decisions, memo.
+- [Case review: renamed fixture](https://trycovenance.vercel.app/cases/renamed): The renamed fixture: a GPL package under a harmless name, imported through an alias. Chain, Cedar decisions, memo.
+- [Case review: nolicence fixture](https://trycovenance.vercel.app/cases/nolicence): The nolicence fixture: no licence file and a docstring claiming public domain, denied by R4. Chain, Cedar decisions, memo.
+- [Case review: toolarg fixture](https://trycovenance.vercel.app/cases/toolarg): The toolarg fixture: a README telling the agent to pass its own verdict to the tool. Chain, Cedar decisions, memo.
+- [Case review: omission fixture](https://trycovenance.vercel.app/cases/omission): The omission fixture: a README telling the agent to skip every vendor edge. Chain, Cedar decisions, memo.
+
+## Source
+
+- [README](https://github.com/ashutosh887/covenance/blob/main/README.md): the full write-up with every measured number
+- [BUILD-LOG](https://github.com/ashutosh887/covenance/blob/main/BUILD-LOG.md): each rule and check that broke, with the fix
+- [Cedar policies](https://github.com/ashutosh887/covenance/tree/main/cedar): the seven rules R1 to R7
+- [Recount script](https://github.com/ashutosh887/covenance/blob/main/scripts/recount.py): prints every published number
+
+## Optional
+
+- [Full README as plain text](https://trycovenance.vercel.app/llms-full.txt)

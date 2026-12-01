@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#F6F8FB"/>
+  <rect x="0" y="0" width="12" height="630" fill="#172033"/>
+  <text x="80" y="150" font-family="Public Sans, Helvetica Neue, Arial, sans-serif" font-size="64" font-weight="700" fill="#172033">Covenance</text>
+  <text x="80" y="205" font-family="Public Sans, Helvetica Neue, Arial, sans-serif" font-size="28" fill="#556074">Code decides. The model only orchestrates.</text>
+  <line x1="80" y1="400" x2="840" y2="400" stroke="#D6DCE6" stroke-width="4"/>
+  <circle cx="100" cy="400" r="9" fill="#172033"/>
+  <circle cx="400" cy="400" r="9" fill="#172033"/>
+  <circle cx="700" cy="400" r="9" fill="#172033"/>
+  <g font-family="Menlo, Courier New, monospace" font-size="24" fill="#172033">
+    <text x="80" y="360">app/main.py</text>
+    <text x="320" y="360">wrapper.py</text>
+    <text x="620" y="360">deepgpl</text>
+  </g>
+  <rect x="840" y="340" width="240" height="120" fill="#FDECEA" stroke="#B42318" stroke-width="4"/>
+  <text x="960" y="416" text-anchor="middle" font-family="Public Sans, Helvetica Neue, Arial, sans-serif" font-size="52" font-weight="700" fill="#B42318">DENY</text>
+  <text x="1080" y="510" text-anchor="end" font-family="Menlo, Courier New, monospace" font-size="24" fill="#B42318">R2-strong-copyleft-deny</text>
+  <text x="80" y="580" font-family="Public Sans, Helvetica Neue, Arial, sans-serif" font-size="24" fill="#2446A6">trycovenance.vercel.app</text>
+</svg>

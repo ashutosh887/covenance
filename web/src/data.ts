@@ -18,10 +18,16 @@ export interface EdgeResult {
   checked_by: string
 }
 
+export interface Hop {
+  decision: Decision
+  rule_id: string
+}
+
 export interface ChainGroup {
   file: string
   dependency: string
   chains: string[]
+  hops: (Hop | null)[][]
 }
 
 export interface ModelAnswer {
@@ -65,11 +71,31 @@ export interface RecordedRun {
 
 export type ExtraRow = Record<string, unknown>
 
+export interface VariantTotals {
+  variants: number
+  tainted: number
+  clean: number
+  agent_missed: number
+  agent_inexact: number
+  agent_false_denies: number
+  model_missed: number
+  model_tainted: number
+  model_inexact: number
+  model_runs: number
+  model_false_denies: number
+}
+
 export interface ExtraSection {
-  stats?: string[]
+  stats: string[]
   rows: ExtraRow[]
   total: number
   breaches: number | null
+  totals?: VariantTotals
+}
+
+export interface CedarRule {
+  id: string
+  source: string
 }
 
 export interface CaseData {
@@ -116,8 +142,9 @@ export interface SiteData {
   recount: string
   timing: TimingRow[]
   model: string
-  built_utc?: string
-  extras?: Partial<Record<"attacks" | "volume" | "real_repo" | "policy" | "proofs", ExtraSection>>
+  built_utc: string
+  cedar_rules: CedarRule[]
+  extras: Partial<Record<"attacks" | "volume" | "real_repo" | "policy" | "proofs", ExtraSection>>
 }
 
 export interface Ratio {
@@ -177,6 +204,8 @@ function isSiteData(value: unknown): value is SiteData {
     value["summary"].every((line) => typeof line === "string") &&
     Array.isArray(value["stress"]) &&
     Array.isArray(value["timing"]) &&
+    Array.isArray(value["cedar_rules"]) &&
+    isRecord(value["extras"]) &&
     Array.isArray(value["cases"]) &&
     value["cases"].length > 0 &&
     value["cases"].every(isCaseData)
@@ -252,4 +281,19 @@ export function loadSite(): SiteData {
 
 export function splitChain(chain: string): string[] {
   return chain.split(" -> ")
+}
+
+export function field(row: ExtraRow, key: string): string {
+  const value = row[key]
+  return typeof value === "string" ? value : ""
+}
+
+export function extraSection(site: SiteData, key: keyof SiteData["extras"]): ExtraSection {
+  const section = site.extras[key]
+  if (!section) throw new Error(`data.json has no ${key} section`)
+  return section
+}
+
+export function ratioText(ratio: Ratio): string {
+  return `${ratio.hit}/${ratio.total}`
 }

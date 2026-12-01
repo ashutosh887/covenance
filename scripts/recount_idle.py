@@ -21,4 +21,4 @@ def report():
         cost = row.get("cost")
         if cost:
             label = "estimated" if cost["estimated"] else "final"
-            print(f"gross cost {cost['day']} ({label}, before credits, TaintTrace services): ${cost['total_usd']:.4f}")
+            print(f"gross cost {cost['day']} ({label}, before credits, Covenance services): ${cost['total_usd']:.4f}")

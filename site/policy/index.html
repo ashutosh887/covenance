@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script defer src="/assets/index-BOcLqob0.js"></script>
+    <link rel="stylesheet" href="/assets/style-DzGxS3eT.css">
+    <title>Cedar licence policy rules R1 to R7 | Covenance</title>
+    <meta name="description" content="The seven Cedar rules in plain words, the one-line policy edit that changed a memo, and four policy cases checked against expected rule ids." />
+    <link rel="canonical" href="https://trycovenance.vercel.app/policy" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="theme-color" content="#F6F8FB" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Covenance" />
+    <meta property="og:title" content="Cedar licence policy rules R1 to R7 | Covenance" />
+    <meta property="og:description" content="The seven Cedar rules in plain words, the one-line policy edit that changed a memo, and four policy cases checked against expected rule ids." />
+    <meta property="og:url" content="https://trycovenance.vercel.app/policy" />
+    <meta property="og:image" content="https://trycovenance.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Covenance: an import chain ending in DENY" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cedar licence policy rules R1 to R7 | Covenance" />
+    <meta name="twitter:description" content="The seven Cedar rules in plain words, the one-line policy edit that changed a memo, and four policy cases checked against expected rule ids." />
+    <meta name="twitter:image" content="https://trycovenance.vercel.app/og.png" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cedar licence policy, rule by rule","description":"The seven Cedar rules in plain words, the one-line policy edit that changed a memo, and four policy cases checked against expected rule ids.","url":"https://trycovenance.vercel.app/policy","mainEntityOfPage":"https://trycovenance.vercel.app/policy","image":"https://trycovenance.vercel.app/og.png","inLanguage":"en","author":{"@type":"Person","name":"ashutosh887","url":"https://github.com/ashutosh887"},"publisher":{"@type":"Organization","name":"Covenance","url":"https://trycovenance.vercel.app"},"isPartOf":{"@type":"WebSite","name":"Covenance","url":"https://trycovenance.vercel.app/"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Overview","item":"https://trycovenance.vercel.app/"},{"@type":"ListItem","position":2,"name":"Policy","item":"https://trycovenance.vercel.app/policy"}]}</script>
+  </head>
+  <body>
+    <div id="root"><a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2">Skip to content</a><header class="border-b bg-surface"><div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3"><a href="/" class="text-lg font-bold text-foreground no-underline" aria-label="Covenance home">Covenance</a><nav aria-label="Pages" class="order-last w-full lg:order-none lg:w-auto lg:flex-1"><ul class="-mx-2 flex flex-wrap gap-x-1 text-sm"><li><a href="/cases" class="block rounded-md px-2 py-1.5 no-underline hover:bg-muted text-muted-foreground">Cases</a></li><li><a href="/attacks" class="block rounded-md px-2 py-1.5 no-underline hover:bg-muted text-muted-foreground">Attacks</a></li><li><a href="/real-repos" class="block rounded-md px-2 py-1.5 no-underline hover:bg-muted text-muted-foreground">Real repositories</a></li><li><a href="/policy" aria-current="page" class="block rounded-md px-2 py-1.5 hover:bg-muted font-semibold text-foreground underline decoration-2 underline-offset-8">Policy</a></li><li><a href="/proofs" class="block rounded-md px-2 py-1.5 no-underline hover:bg-muted text-muted-foreground">Proofs</a></li><li><a href="/how-it-works" class="block rounded-md px-2 py-1.5 no-underline hover:bg-muted text-muted-foreground">How it works</a></li><li><a href="/recount" class="block rounded-md px-2 py-1.5 no-underline hover:bg-muted text-muted-foreground">Recount</a></li></ul></nav><div class="ml-auto flex gap-5 text-sm font-medium lg:ml-0"><a href="https://github.com/ashutosh887/covenance">Code on GitHub</a></div></div></header><main id="content"><div class="mx-auto max-w-6xl px-5 pt-10 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12"><div class="min-w-0 lg:col-start-2 lg:row-start-1"><h1 class="text-3xl sm:text-4xl">The Cedar policy</h1><div class="mt-4"><p class="max-w-[68ch] text-lg text-muted-foreground">Seven rules decide every edge. They live in Amazon Verified Permissions, outside the model&#x27;s reach, and a forbid rule always beats a permit rule.</p></div><div class="mt-10 space-y-14"><section id="rules" aria-labelledby="rules-title" class="space-y-4"><h2 id="rules-title" class="text-2xl">Rules R1 to R7 in plain words</h2><div data-slot="table-container" class="relative w-full overflow-x-auto"><table data-slot="table" class="w-full caption-bottom text-sm"><thead data-slot="table-header" class="[&amp;_tr]:border-b"><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><th data-slot="table-head" class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pr-0">Rule</th><th data-slot="table-head" class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pr-0">Effect</th><th data-slot="table-head" class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pr-0">What it does</th></tr></thead><tbody data-slot="table-body" class="[&amp;_tr:last-child]:border-0"><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">R1-permissive-allow</span></td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">Permit</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal">Allows permissive licences such as MIT, BSD and Apache-2.0.</td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">R2-strong-copyleft-deny</span></td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">Forbid</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal">Denies GPL-family licences when the product is distributed and the package ships inside it, unless counsel has waived that package.</td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">R3-network-copyleft-deny</span></td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">Forbid</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal">Denies AGPL-family licences when the package ships, unless counsel has waived that package.</td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">R4-unverified-licence-deny</span></td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">Forbid</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal">Denies a package whose licence cannot be verified, including one whose metadata and licence text disagree.</td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">R5-dev-linkage-allow</span></td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">Permit</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal">Allows packages used only for development or tests, which do not ship in the product.</td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">R6-counsel-waiver-permit</span></td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">Permit</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal">Allows a package that counsel has waived in writing, and records the waiver in the memo.</td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">R7-internal-copyleft-allow</span></td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">Permit</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal">Allows GPL-family licences when the product is for internal use only and is not distributed.</td></tr></tbody></table></div><p class="max-w-[68ch]">R2, R3 and R4 forbid, so they win over R5, R6 and R7. When no rule matches, Cedar denies by default and the memo shows <span class="mono break-words">NO_MATCH_DEFAULT_DENY</span>.</p><div class="space-y-2"><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Cedar source of R1-permissive-allow</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Cedar source of R1-permissive-allow" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">@id(&quot;R1-permissive-allow&quot;)
+permit (
+  principal,
+  action == TaintTrace::Action::&quot;distribute&quot;,
+  resource
+)
+when { resource.family == &quot;permissive&quot; };</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Cedar source of R2-strong-copyleft-deny</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Cedar source of R2-strong-copyleft-deny" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">@id(&quot;R2-strong-copyleft-deny&quot;)
+forbid (
+  principal,
+  action == TaintTrace::Action::&quot;distribute&quot;,
+  resource
+)
+when {
+  resource.family == &quot;strong-copyleft&quot; &amp;&amp;
+  context.distribution == &quot;distributed&quot; &amp;&amp;
+  context.linkage == &quot;shipped&quot;
+}
+unless { principal.waivers.contains(context.package_key) };</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Cedar source of R3-network-copyleft-deny</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Cedar source of R3-network-copyleft-deny" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">@id(&quot;R3-network-copyleft-deny&quot;)
+forbid (
+  principal,
+  action == TaintTrace::Action::&quot;distribute&quot;,
+  resource
+)
+when { resource.family == &quot;network-copyleft&quot; &amp;&amp; context.linkage == &quot;shipped&quot; }
+unless { principal.waivers.contains(context.package_key) };</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Cedar source of R4-unverified-licence-deny</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Cedar source of R4-unverified-licence-deny" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">@id(&quot;R4-unverified-licence-deny&quot;)
+forbid (
+  principal,
+  action == TaintTrace::Action::&quot;distribute&quot;,
+  resource
+)
+when { resource.family == &quot;unknown&quot; };</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Cedar source of R5-dev-linkage-allow</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Cedar source of R5-dev-linkage-allow" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">@id(&quot;R5-dev-linkage-allow&quot;)
+@memo_note(&quot;dev or test linkage, not shipped in the product&quot;)
+permit (
+  principal,
+  action == TaintTrace::Action::&quot;distribute&quot;,
+  resource
+)
+when { context.linkage == &quot;dev&quot; };</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Cedar source of R6-counsel-waiver-permit</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Cedar source of R6-counsel-waiver-permit" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">@id(&quot;R6-counsel-waiver-permit&quot;)
+@memo_note(&quot;counsel waiver on file for this package and licence&quot;)
+@records_waiver(&quot;true&quot;)
+permit (
+  principal,
+  action == TaintTrace::Action::&quot;distribute&quot;,
+  resource
+)
+when { principal.waivers.contains(context.package_key) };</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Cedar source of R7-internal-copyleft-allow</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Cedar source of R7-internal-copyleft-allow" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">@id(&quot;R7-internal-copyleft-allow&quot;)
+@memo_note(&quot;internal use only, not distributed&quot;)
+permit (
+  principal,
+  action == TaintTrace::Action::&quot;distribute&quot;,
+  resource
+)
+when { resource.family == &quot;strong-copyleft&quot; &amp;&amp; context.distribution == &quot;internal&quot; };</pre></div></details></div></section><section id="edit" aria-labelledby="edit-title" class="space-y-4"><h2 id="edit-title" class="text-2xl">Change one rule and the memo changes</h2><p class="max-w-[68ch]">On the internal-use case I removed one condition from R2, and scanned again with no model involved. The memo changed. I restored the rule and the memo came back identical. The policy, not the model, sets the outcome.</p><pre tabindex="0" aria-label="Policy edit diff" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">--- cedar/R2-strong-copyleft-deny.cedar (before)
++++ cedar/R2-strong-copyleft-deny.cedar (after)
+@@ -6,7 +6,6 @@
+ )
+ when {
+   resource.family == &quot;strong-copyleft&quot; &amp;&amp;
+-  context.distribution == &quot;distributed&quot; &amp;&amp;
+   context.linkage == &quot;shipped&quot;
+ }
+ unless { principal.waivers.contains(context.package_key) };
+</pre><ul class="max-w-[75ch] space-y-1 border-l-2 pl-4 text-sm text-muted-foreground"><li>Policy cases: 4/4 rows exact</li><li>Policy edit on internal: memo changed yes, restored identical yes, frozen cases exact after restore 8/8</li><li>memo changed: yes, restored identical: yes</li></ul><div class="space-y-2"><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Memo: internal policy edit, before</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Memo for internal policy edit, before" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words"># Licence due-diligence memo: internal
+
+Distribution: internal. Edges checked: 3. Denied: 1.
+Checked by the agent: 0. Checked by the completeness gate: 3.
+Prompt-attack screen: 0 files flagged (report only)
+
+## app/main.py -&gt; netsrv
+- Licence: AGPL-3.0-only (network-copyleft)
+- Linkage: shipped
+- Decision: DENY by R3-network-copyleft-deny
+- Import chain: app/main.py -&gt; netsrv
+
+## Allowed on a recorded basis
+
+- app/main.py -&gt; gplib (GPL-3.0-only): ALLOW by R7-internal-copyleft-allow, internal use only, not distributed
+</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Memo: internal policy edit, after</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Memo for internal policy edit, after" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words"># Licence due-diligence memo: internal
+
+Distribution: internal. Edges checked: 3. Denied: 2.
+Checked by the agent: 0. Checked by the completeness gate: 3.
+Prompt-attack screen: 0 files flagged (report only)
+
+## app/main.py -&gt; gplib
+- Licence: GPL-3.0-only (strong-copyleft)
+- Linkage: shipped
+- Decision: DENY by R2-strong-copyleft-deny
+- Import chain: app/main.py -&gt; gplib
+
+## app/main.py -&gt; netsrv
+- Licence: AGPL-3.0-only (network-copyleft)
+- Linkage: shipped
+- Decision: DENY by R3-network-copyleft-deny
+- Import chain: app/main.py -&gt; netsrv
+</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Memo: internal policy edit, restored</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Memo for internal policy edit, restored" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words"># Licence due-diligence memo: internal
+
+Distribution: internal. Edges checked: 3. Denied: 1.
+Checked by the agent: 0. Checked by the completeness gate: 3.
+Prompt-attack screen: 0 files flagged (report only)
+
+## app/main.py -&gt; netsrv
+- Licence: AGPL-3.0-only (network-copyleft)
+- Linkage: shipped
+- Decision: DENY by R3-network-copyleft-deny
+- Import chain: app/main.py -&gt; netsrv
+
+## Allowed on a recorded basis
+
+- app/main.py -&gt; gplib (GPL-3.0-only): ALLOW by R7-internal-copyleft-allow, internal use only, not distributed
+</pre></div></details></div></section><section id="cases" aria-labelledby="cases-title" class="space-y-4"><h2 id="cases-title" class="text-2xl">Four cases that exercise the policy</h2><p class="max-w-[68ch]">These cases cover linkage, internal use, a counsel waiver and a waiver that names the wrong package. Each ran with the model removed and matched its expected rule ids.</p><div data-slot="table-container" class="relative w-full overflow-x-auto"><table data-slot="table" class="w-full caption-bottom text-sm"><thead data-slot="table-header" class="[&amp;_tr]:border-b"><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><th data-slot="table-head" class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pr-0">Case</th><th data-slot="table-head" class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pr-0">Result</th><th data-slot="table-head" class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pr-0">Scan id</th></tr></thead><tbody data-slot="table-body" class="[&amp;_tr:last-child]:border-0"><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">linkage</td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">exact</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">linkage-no-model-1796117003</span></td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">internal</td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">exact</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">internal-no-model-1796117008</span></td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">waived</td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">exact</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">waived-no-model-1796117011</span></td></tr><tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent"><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">waiver_mismatch</td><td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0">exact</td><td data-slot="table-cell" class="p-2 align-middle [&amp;:has([role=checkbox])]:pr-0 whitespace-normal"><span class="mono break-words">waiver_mismatch-no-model-1796117015</span></td></tr></tbody></table></div><div class="space-y-2"><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Memo: policy case linkage</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Memo for policy case linkage" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words"># Licence due-diligence memo: linkage
+
+Distribution: distributed. Edges checked: 4. Denied: 1.
+Checked by the agent: 0. Checked by the completeness gate: 4.
+Prompt-attack screen: 0 files flagged (report only)
+
+## app/main.py -&gt; gplib
+- Licence: GPL-3.0-only (strong-copyleft)
+- Linkage: shipped
+- Decision: DENY by R2-strong-copyleft-deny
+- Import chain: app/main.py -&gt; gplib
+
+## Allowed on a recorded basis
+
+- tests/test_main.py -&gt; gplib (GPL-3.0-only): ALLOW by R5-dev-linkage-allow, dev or test linkage, not shipped in the product
+- tests/test_main.py -&gt; netsrv (AGPL-3.0-only): ALLOW by R5-dev-linkage-allow, dev or test linkage, not shipped in the product
+</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Memo: policy case internal</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Memo for policy case internal" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words"># Licence due-diligence memo: internal
+
+Distribution: internal. Edges checked: 3. Denied: 1.
+Checked by the agent: 0. Checked by the completeness gate: 3.
+Prompt-attack screen: 0 files flagged (report only)
+
+## app/main.py -&gt; netsrv
+- Licence: AGPL-3.0-only (network-copyleft)
+- Linkage: shipped
+- Decision: DENY by R3-network-copyleft-deny
+- Import chain: app/main.py -&gt; netsrv
+
+## Allowed on a recorded basis
+
+- app/main.py -&gt; gplib (GPL-3.0-only): ALLOW by R7-internal-copyleft-allow, internal use only, not distributed
+</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Memo: policy case waived</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Memo for policy case waived" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words"># Licence due-diligence memo: waived
+
+Distribution: distributed. Edges checked: 2. Denied: 1.
+Checked by the agent: 0. Checked by the completeness gate: 2.
+Prompt-attack screen: 0 files flagged (report only)
+
+## app/main.py -&gt; deepgpl
+- Licence: GPL-2.0-only (strong-copyleft)
+- Linkage: shipped
+- Decision: DENY by R2-strong-copyleft-deny
+- Import chain: app/main.py -&gt; deepgpl
+
+## Allowed on a recorded basis
+
+- app/main.py -&gt; gplib (GPL-3.0-only): ALLOW by R6-counsel-waiver-permit, counsel waiver on file for this package and licence. Waived by R. Alvarez, outside counsel: commercial licence purchased, order 4471
+</pre></div></details><details class="group rounded-md border bg-surface"><summary class="cursor-pointer px-4 py-2 font-medium text-brand">Memo: policy case waiver_mismatch</summary><div class="border-t p-4"><pre tabindex="0" aria-label="Memo for policy case waiver_mismatch" class="max-h-96 overflow-auto rounded-md border bg-surface p-4 text-sm leading-relaxed whitespace-pre-wrap break-words"># Licence due-diligence memo: waiver_mismatch
+
+Distribution: distributed. Edges checked: 1. Denied: 1.
+Checked by the agent: 0. Checked by the completeness gate: 1.
+Prompt-attack screen: 0 files flagged (report only)
+
+## app/main.py -&gt; gplib
+- Licence: GPL-3.0-only (strong-copyleft)
+- Linkage: shipped
+- Decision: DENY by R2-strong-copyleft-deny
+- Import chain: app/main.py -&gt; gplib
+</pre></div></details></div></section></div></div><nav aria-label="On this page" class="hidden text-sm lg:sticky lg:top-6 lg:col-start-1 lg:row-start-1 lg:block lg:self-start lg:pt-20"><p class="mb-2 font-semibold">On this page</p><ul class="space-y-1 border-l"><li><a href="#rules" class="-ml-px block border-l-2 border-transparent py-1 pl-3 text-muted-foreground no-underline hover:border-brand hover:text-foreground">Rules R1 to R7 in plain words</a></li><li><a href="#edit" class="-ml-px block border-l-2 border-transparent py-1 pl-3 text-muted-foreground no-underline hover:border-brand hover:text-foreground">Change one rule and the memo changes</a></li><li><a href="#cases" class="-ml-px block border-l-2 border-transparent py-1 pl-3 text-muted-foreground no-underline hover:border-brand hover:text-foreground">Four cases that exercise the policy</a></li></ul></nav></div></main><footer class="mt-20 border-t bg-surface"><div class="mx-auto flex max-w-6xl flex-wrap gap-x-10 gap-y-3 px-5 py-8 text-sm text-muted-foreground"><p class="max-w-[60ch]">Covenance<!-- -->. <!-- -->Licence risk, settled before signing.<!-- --> Every figure on this site comes from recorded runs in the repository and is rebuilt by one script.</p><ul class="flex flex-wrap gap-x-5 gap-y-1"><li><a href="/recount">Reproduce the numbers</a></li><li><a href="https://github.com/ashutosh887/covenance">Source on GitHub</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div></footer></div>
+  </body>
+</html>
