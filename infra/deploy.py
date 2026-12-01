@@ -106,6 +106,44 @@ def scan_bucket():
         log("created scan bucket")
 
 
+def memo_bucket_name():
+    return f"{PREFIX}-memos-{acct}"
+
+
+def memo_bucket():
+    s3 = boto3.client("s3", region_name=REGION)
+    try:
+        s3.head_bucket(Bucket=memo_bucket_name())
+    except ClientError:
+        s3.create_bucket(Bucket=memo_bucket_name(), ObjectLockEnabledForBucket=True)
+        s3.put_public_access_block(
+            Bucket=memo_bucket_name(),
+            PublicAccessBlockConfiguration={k: True for k in (
+                "BlockPublicAcls", "IgnorePublicAcls", "BlockPublicPolicy", "RestrictPublicBuckets")},
+        )
+        log("created memo bucket with object lock")
+
+
+def guardrail():
+    br = boto3.client("bedrock", region_name=REGION)
+    name = f"{PREFIX}-prompt-attack"
+    found = next((g for g in br.list_guardrails()["guardrails"] if g["name"] == name), None)
+    if not found:
+        found = br.create_guardrail(
+            name=name,
+            blockedInputMessaging="blocked",
+            blockedOutputsMessaging="blocked",
+            contentPolicyConfig={"filtersConfig": [
+                {"type": "PROMPT_ATTACK", "inputStrength": "HIGH", "outputStrength": "NONE"}]},
+        )
+        log("created guardrail")
+    gid = found.get("guardrailId") or found["id"]
+    state["guardrail_id"] = gid
+    version = br.create_guardrail_version(guardrailIdentifier=gid)["version"] if "guardrailId" not in found else None
+    state["guardrail_version"] = version or state.get("guardrail_version", "DRAFT")
+    save()
+
+
 def check_edge_lambda():
     name = f"{PREFIX}-check-edge"
     policy = {
@@ -278,6 +316,8 @@ def harness():
 if __name__ == "__main__":
     policy_store()
     scan_bucket()
+    memo_bucket()
+    guardrail()
     check_edge_lambda()
     gateway()
     harness()

@@ -88,10 +88,19 @@ def roles():
 def buckets():
     s3 = boto3.resource("s3", region_name=REGION)
     for b in s3.buckets.all():
-        if b.name.startswith(f"{PREFIX}-scans-"):
-            b.objects.all().delete()
+        if b.name.startswith(f"{PREFIX}-scans-") or b.name.startswith(f"{PREFIX}-memos-"):
+            for v in b.object_versions.all():
+                v.delete(BypassGovernanceRetention=True)
             b.delete()
             log(f"deleted bucket {b.name}")
+
+
+def guardrails():
+    br = boto3.client("bedrock", region_name=REGION)
+    for g in br.list_guardrails()["guardrails"]:
+        if g["name"].startswith(PREFIX):
+            br.delete_guardrail(guardrailIdentifier=g["id"])
+            log(f"deleted guardrail {g['name']}")
 
 
 def policy_stores():
@@ -119,6 +128,7 @@ if __name__ == "__main__":
     functions()
     roles()
     buckets()
+    guardrails()
     policy_stores()
     left = leftovers()
     print(json.dumps({"left": left}))
