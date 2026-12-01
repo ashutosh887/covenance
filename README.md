@@ -386,7 +386,7 @@ Idle cost is [PENDING: idle cost]. Nothing runs between scans. The Lambdas, the 
 | [results/](https://github.com/ashutosh887/tainttrace/tree/main/results) | Run logs that `recount.py` reads |
 | [docs/images/](https://github.com/ashutosh887/tainttrace/tree/main/docs/images) | The architecture diagram, cover and the two screenshots |
 | [web/](https://github.com/ashutosh887/tainttrace/tree/main/web) | React and shadcn/ui source of the demo page. Rebuild with `.venv/bin/python scripts/build_site.py && cd web && pnpm install && pnpm build` |
-| [site/](https://github.com/ashutosh887/tainttrace/tree/main/site) | The built demo page |
+| [site/](https://github.com/ashutosh887/tainttrace/tree/main/site) | The built demo page. Vercel deploys this folder on every push to `main` |
 | [BUILD-LOG.md](https://github.com/ashutosh887/tainttrace/blob/main/BUILD-LOG.md) | Each rule that broke, its cause and its fix |
 
 ## Licence
