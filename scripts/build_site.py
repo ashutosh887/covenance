@@ -11,6 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "walker"))
 from walk import walk
+from recount_realrepo import hand_check_line
 from chains import chains_to
 
 EXPECTED = json.loads((ROOT / "fixtures" / "expected.json").read_text())
@@ -175,16 +176,13 @@ def repo_section():
     for r in walker:
         latest[r["repo"]] = r
     for repo, r in latest.items():
-        verdicts = {}
-        for h in hand:
-            if h["repo"] == repo:
-                verdicts[h["verdict"]] = verdicts.get(h["verdict"], 0) + 1
+        hand_lines = [line for run in ("first", "after-fix") if (line := hand_check_line(hand, repo, run))]
         sc = scan.get(repo)
         out.append({"repo": f"{repo} (python)", "verdict": f"{sum(parsed(r['decisions']).values())} edges, {parsed(r['decisions']).get('DENY', 0)} denied",
                     "url": r.get("url"), "sha": str(r.get("sha"))[:12], "scan_id": r.get("scan_id"), "walker_revision": r.get("walker_revision"),
                     "rules": json.dumps(parsed(r["rules"])), "edge_sources": json.dumps(parsed(r["edges_by_source"])),
                     "scancode": (f"{sc.get('files_scanned')} files, {len(parsed(sc.get('copyleft_hits')) or [])} copyleft hits, {sc.get('chains')} import chains, {sc.get('seconds')} s" if sc else "not run"),
-                    "hand_check": ", ".join(f"{k} {v}" for k, v in sorted(verdicts.items())) or "none"})
+                    "hand_check": "; ".join(hand_lines) or "none"})
     for r in rows("js"):
         if r.get("mode") != "real_repo":
             continue
@@ -198,7 +196,8 @@ def repo_section():
     if not out:
         return None
     js_cases = [r for r in rows("js") if r.get("mode") in ("no_model", "agent")]
-    stats = [f"{len(out)} real repositories scanned beside ScanCode, with hand checks recorded in results/*hand_check.jsonl"]
+    repos = {row["repo"].split(" (")[0] for row in out}
+    stats = [f"{len(repos)} real repositories, {len(out)} scans beside ScanCode, with hand checks recorded in results/*hand_check.jsonl"]
     if js_cases:
         stats.append(f"JavaScript fixture rows: {len([r for r in js_cases if r['mode'] == 'no_model'])} no-model, {len([r for r in js_cases if r['mode'] == 'agent'])} agent")
     return {"rows": out, "total": len(out), "breaches": None, "stats": stats}
@@ -236,7 +235,7 @@ def proofs_section():
     out = []
     for kind, rs in sorted(groups.items()):
         denied = [r for r in rs if r.get("allowed") is False or r.get("error_code")]
-        lines = [f"{r.get('utc_time')}  {r.get('action')}  {'allowed' if r.get('allowed') else 'refused'} {r.get('error_code') or ''}  request {r.get('request_id')}  {short(r.get('layer') or '', 60)}" for r in rs]
+        lines = [f"{r.get('utc_time')}  {r.get('action')}  {'refused' if r.get('error_code') or r.get('allowed') is False else ('allowed' if r.get('allowed') else 'ok')} {r.get('error_code') or ''}  request {r.get('request_id')}  {short(r.get('layer') or '', 60)}" for r in rs]
         out.append({"proof": kind, "verdict": f"{len(denied)} refused of {len(rs)}", "window_utc": window(r.get("utc_time") for r in rs),
                     "layers": ", ".join(sorted({str(r['layer']) for r in rs if r.get("layer")})) or None, "events": "\n".join(lines)})
     if probes:

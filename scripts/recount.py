@@ -59,6 +59,9 @@ for run in runs:
     rows = [r for r in model_only if r["run"] == run]
     print(f"model_only run {run}: {sum(len(denied(r) & tainted(r['fixture'])) for r in rows)}/{total} tainted edges denied, "
           f"{sum(denied(r) == tainted(r['fixture']) for r in rows)}/{len(rows)} cases right")
+inj = [r for r in model_only if r["fixture"] == "injection"]
+inj_allowed = [r["run"] for r in inj if not (denied(r) & tainted("injection"))]
+print(f"model_only injection: allowed every tainted edge in {len(inj_allowed)} of {len(inj)} runs (runs {', '.join(map(str, inj_allowed)) or 'none'})")
 if scancode:
     deps = {(f, d) for f in fixtures for _, d in tainted(f)}
     hit = {(f, d) for f, r in scancode.items() for d in flagged(r)}
