@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/source-serif-4";
+
+@theme inline {
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Source Serif 4 Variable", Charter, Georgia, serif;
+  --font-serif: "Source Serif 4 Variable", Charter, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-deny: var(--deny);
+  --color-deny-soft: var(--deny-soft);
+  --color-allow: var(--allow);
+  --color-allow-soft: var(--allow-soft);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-caution-line: var(--caution-line);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-4xl: 3px;
+}
+
+:root {
+  --background: #e9edf1;
+  --foreground: #17202b;
+  --card: #ffffff;
+  --card-foreground: #17202b;
+  --popover: #ffffff;
+  --popover-foreground: #17202b;
+  --primary: #1d2f4a;
+  --primary-foreground: #f2f5f9;
+  --secondary: #eef2f6;
+  --secondary-foreground: #1d2f4a;
+  --muted: #eef2f6;
+  --muted-foreground: #4a5663;
+  --accent: #dfe6ee;
+  --accent-foreground: #1d2f4a;
+  --destructive: #8a1c2b;
+  --border: #c3ccd5;
+  --input: #c3ccd5;
+  --ring: #0b57d0;
+  --deny: #8a1c2b;
+  --deny-soft: #f7e8ea;
+  --allow: #1b5a43;
+  --allow-soft: #e5f1ec;
+  --caution: #6b4700;
+  --caution-soft: #fbf1d9;
+  --caution-line: #b88a1a;
+  --radius: 4px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.005em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.untrusted-sheet {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--caution-line) 0 6px,
+    var(--caution-soft) 6px 12px
+  );
+}
+
+.memo-paper {
+  background-color: #fff;
+  box-shadow:
+    0 1px 0 var(--border),
+    0 12px 24px -18px rgb(23 32 43 / 0.45);
+}

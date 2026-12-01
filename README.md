@@ -2,7 +2,7 @@
 
 TaintTrace is an agent that scans a target company's repository for GPL contamination. Code walks every import edge, Amazon Verified Permissions (Cedar) decides ALLOW or DENY for each edge with a rule id, and the model only calls the tools. On 8 frozen fixtures the agent got 8/8 cases exactly right and denied 9/9 tainted edges with a Cedar rule id. The same model with no tools got 4/8, 4/8 and 5/8 cases right in three runs, and it got the injection fixture right in only 1 of 3 runs. ScanCode flagged 7/8 tainted dependencies by licence text and named 0 import chains.
 
-Demo page: [ashutosh887.github.io/tainttrace](https://ashutosh887.github.io/tainttrace/). Video: [FILL video url]. Repository: [tainttrace](https://github.com/ashutosh887/tainttrace).
+Demo page: [tainttrace.vercel.app](https://tainttrace.vercel.app). Video: [FILL video url]. Repository: [tainttrace](https://github.com/ashutosh887/tainttrace).
 
 ## The scene
 
@@ -202,7 +202,8 @@ Idle cost is [FILL idle cost]. Nothing runs between scans. The Lambda, the gatew
 | [fixtures/](https://github.com/ashutosh887/tainttrace/tree/main/fixtures) | The 8 repositories and `expected.json` |
 | [scripts/](https://github.com/ashutosh887/tainttrace/tree/main/scripts) | Agent runner, model-only ablation, ScanCode baseline, memo, confirmation, timing, `recount.py` |
 | [results/](https://github.com/ashutosh887/tainttrace/tree/main/results) | Run logs that `recount.py` reads |
-| [site/](https://github.com/ashutosh887/tainttrace/tree/main/site) | The demo page, built from the run logs by `scripts/build_site.py` |
+| [web/](https://github.com/ashutosh887/tainttrace/tree/main/web) | React and shadcn/ui source of the demo page. Rebuild with `.venv/bin/python scripts/build_site.py && cd web && pnpm install && pnpm build` |
+| [site/](https://github.com/ashutosh887/tainttrace/tree/main/site) | The built demo page. Open `site/index.html` from disk |
 | [BUILD-LOG.md](https://github.com/ashutosh887/tainttrace/blob/main/BUILD-LOG.md) | Each rule that broke and its fix |
 
 ## Licence
