@@ -110,12 +110,34 @@ def policy_stores():
             log(f"deleted policy store {s['policyStoreId']}")
 
 
+def model_key():
+    if quiet(ctl.delete_api_key_credential_provider, name=f"{PREFIX}-mantle-key"):
+        log("deleted model key provider")
+
+
+def model_user():
+    name = f"{PREFIX}-bedrock"
+    try:
+        creds = iam.list_service_specific_credentials(UserName=name)["ServiceSpecificCredentials"]
+    except iam.exceptions.NoSuchEntityException:
+        return
+    for c in creds:
+        iam.delete_service_specific_credential(UserName=name, ServiceSpecificCredentialId=c["ServiceSpecificCredentialId"])
+    for policy in iam.list_user_policies(UserName=name)["PolicyNames"]:
+        iam.delete_user_policy(UserName=name, PolicyName=policy)
+    for g in iam.list_groups_for_user(UserName=name)["Groups"]:
+        iam.remove_user_from_group(UserName=name, GroupName=g["GroupName"])
+    iam.delete_user(UserName=name)
+    log(f"deleted user {name}")
+
+
 def leftovers():
     found = []
     found += [h["harnessName"] for h in ctl.list_harnesses()["harnesses"] if h["harnessName"].startswith(PREFIX)]
     found += [g["name"] for g in ctl.list_gateways()["items"] if g["name"].startswith(PREFIX)]
     found += [f["FunctionName"] for f in lam.list_functions()["Functions"] if f["FunctionName"].startswith(PREFIX)]
     found += [r["RoleName"] for r in iam.list_roles()["Roles"] if r["RoleName"].startswith(PREFIX)]
+    found += [u["UserName"] for u in iam.list_users()["Users"] if u["UserName"].startswith(PREFIX)]
     found += [s["policyStoreId"] for s in vp.list_policy_stores()["policyStores"]
               if (s.get("description") or "").startswith(PREFIX)]
     return found
@@ -130,6 +152,8 @@ if __name__ == "__main__":
     buckets()
     guardrails()
     policy_stores()
+    model_key()
+    model_user()
     left = leftovers()
     print(json.dumps({"left": left}))
     if not left and STATE.exists():

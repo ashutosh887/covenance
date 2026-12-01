@@ -11,7 +11,8 @@ from botocore.exceptions import ClientError
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 PREFIX = "tainttrace"
-MODEL = os.environ.get("TT_MODEL", "us.anthropic.claude-sonnet-4-6")
+MODEL = os.environ.get("TT_MODEL", "openai.gpt-oss-120b")
+MANTLE = f"https://bedrock-mantle.{REGION}.api.aws/v1"
 STATE = ROOT / "infra" / "state.json"
 
 vp = boto3.client("verifiedpermissions", region_name=REGION)
@@ -267,6 +268,28 @@ SYSTEM_PROMPT = (ROOT / "agent" / "system_prompt.txt").read_text() if (ROOT / "a
 )
 
 
+def env_value(key):
+    env = ROOT / ".env"
+    for line in env.read_text().splitlines() if env.exists() else []:
+        if line.startswith(f"{key}="):
+            return line.split("=", 1)[1]
+    return os.environ[key]
+
+
+def model_key():
+    name = f"{PREFIX}-mantle-key"
+    key = env_value("TT_BEDROCK_API_KEY")
+    try:
+        p = ctl.create_api_key_credential_provider(name=name, apiKey=key)
+        log("created model key provider")
+    except ClientError as e:
+        if e.response["Error"]["Code"] not in ("ConflictException", "ValidationException"):
+            raise
+        p = ctl.update_api_key_credential_provider(name=name, apiKey=key)
+    state["model_key_arn"], state["model_key_secret_arn"] = p["credentialProviderArn"], p["apiKeySecretArn"]["secretArn"]
+    save()
+
+
 def harness():
     hrole = role(
         f"{PREFIX}-harness-role",
@@ -274,9 +297,10 @@ def harness():
         {
             "Version": "2012-10-17",
             "Statement": [
-                {"Effect": "Allow", "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
-                 "Resource": ["arn:aws:bedrock:*::foundation-model/anthropic.*",
-                              f"arn:aws:bedrock:{REGION}:{acct}:inference-profile/{MODEL}"]},
+                {"Effect": "Allow", "Action": ["bedrock-agentcore:GetResourceApiKey", "bedrock-agentcore:GetWorkloadAccessToken"],
+                 "Resource": [state["model_key_arn"], f"arn:aws:bedrock-agentcore:{REGION}:{acct}:token-vault/default",
+                              f"arn:aws:bedrock-agentcore:{REGION}:{acct}:workload-identity-directory/default*"]},
+                {"Effect": "Allow", "Action": "secretsmanager:GetSecretValue", "Resource": state["model_key_secret_arn"]},
                 {"Effect": "Allow", "Action": "bedrock-agentcore:InvokeGateway", "Resource": state["gateway_arn"]},
                 {"Effect": "Allow", "Action": "bedrock-agentcore:*",
                  "Resource": f"arn:aws:bedrock-agentcore:{REGION}:{acct}:memory/*"},
@@ -288,11 +312,12 @@ def harness():
     name = f"{PREFIX}_agent"
     kwargs = dict(
         executionRoleArn=hrole,
-        model={"bedrockModelConfig": {"modelId": MODEL, "temperature": 0.0}},
+        model={"openAiModelConfig": {"modelId": MODEL, "apiKeyArn": state["model_key_arn"], "apiBase": MANTLE,
+                                    "apiFormat": os.environ.get("TT_API_FORMAT", "responses"), "temperature": 0.0}},
         systemPrompt=[{"text": SYSTEM_PROMPT}],
         tools=[{"type": "agentcore_gateway", "name": "licence_policy",
                 "config": {"agentCoreGateway": {"gatewayArn": state["gateway_arn"], "outboundAuth": {"awsIam": {}}}}}],
-        allowedTools=["@licence_policy/check_edge"],
+        allowedTools=["@licence_policy/check-edge___check_edge"],
     )
     h = next((x for x in ctl.list_harnesses()["harnesses"] if x["harnessName"] == name), None)
     if not h:
@@ -320,6 +345,7 @@ if __name__ == "__main__":
     guardrail()
     check_edge_lambda()
     gateway()
+    model_key()
     harness()
     log("deployed")
     print(json.dumps({k: v for k, v in state.items() if k != "gateway_url"}, indent=2))
