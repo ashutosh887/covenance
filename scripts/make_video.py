@@ -21,6 +21,7 @@ FFPROBE = "/opt/homebrew/bin/ffprobe"
 KEY_FILE = pathlib.Path.home() / ".config" / "elevenlabs" / "key"
 DEFAULT_VOICE_ID = "SAz9YHcvj6GT2YYXdXww"
 SYSTEM_VOICE = "Samantha"
+POLLY_VOICE = "Matthew"
 PAD_SECONDS = 0.5
 CAPTION_CHARS = 105
 DEMO_URL = "https://tainttrace.vercel.app"
@@ -223,6 +224,13 @@ def elevenlabs_audio(text, voice_id, target):
         raise SystemExit(f"ElevenLabs HTTP {error.code}: {error.read().decode()[:300]}")
 
 
+def polly_audio(text, voice_id, target):
+    import boto3
+    client = boto3.Session(profile_name=os.environ.get("AWS_PROFILE", "unforged-agent"), region_name="us-east-1").client("polly")
+    response = client.synthesize_speech(Text=text, VoiceId=voice_id, Engine="generative", OutputFormat="mp3", SampleRate="24000")
+    target.write_bytes(response["AudioStream"].read())
+
+
 def system_audio(text, target):
     subprocess.run(["say", "-v", SYSTEM_VOICE, "-r", "175", "-o", str(target), text], check=True)
 
@@ -231,10 +239,12 @@ def scene_audio(name, text, voice, voice_id):
     audio_dir = BUILD / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(f"{voice}|{voice_id}|{text}".encode()).hexdigest()[:16]
-    raw = audio_dir / (f"{name}-{digest}." + ("mp3" if voice == "elevenlabs" else "aiff"))
+    raw = audio_dir / (f"{name}-{digest}." + ("aiff" if voice == "system" else "mp3"))
     if not raw.exists():
         if voice == "elevenlabs":
             elevenlabs_audio(text, voice_id, raw)
+        elif voice == "polly":
+            polly_audio(text, voice_id, raw)
         else:
             system_audio(text, raw)
     padded = audio_dir / f"{name}-{digest}.wav"
@@ -320,13 +330,13 @@ def thumbnail():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--voice", choices=["elevenlabs", "system"], default=None)
-    parser.add_argument("--voice-id", default=DEFAULT_VOICE_ID)
+    parser.add_argument("--voice", choices=["polly", "elevenlabs", "system"], default="polly")
+    parser.add_argument("--voice-id", default=None)
     parser.add_argument("--thumbnail-only", action="store_true")
     args = parser.parse_args()
     if args.thumbnail_only:
         thumbnail()
         sys.exit(0)
-    voice = args.voice or ("elevenlabs" if KEY_FILE.exists() or os.environ.get("ELEVENLABS_API_KEY") else "system")
-    build(voice, args.voice_id)
+    voice_id = args.voice_id or {"polly": POLLY_VOICE, "elevenlabs": DEFAULT_VOICE_ID}.get(args.voice)
+    build(args.voice, voice_id)
     thumbnail()
