@@ -1,0 +1,43 @@
+{
+  "distinfo": {"edges": [
+    ["app/main.py", "foo", "MIT", "dist-info"],
+    ["app/main.py", "bar", "GPL-3.0-only", "dist-info"],
+    ["app/main.py", "bazmod", "AGPL-3.0-only", "dist-info"],
+    ["app/main.py", "qux", "LGPL-3.0-or-later", "dist-info"],
+    ["app/main.py", "plain", "NONE", "dist-info"],
+    ["app/main.py", "mixed", "CONFLICT", "dist-info"]
+  ]},
+  "manifests": {"edges": [
+    ["app/main.py", "gplthing", "GPL-3.0-or-later", "dist-info"],
+    ["requirements.txt", "flask", "NONE", "requirements"],
+    ["requirements.txt", "gplthing", "GPL-3.0-or-later", "requirements"],
+    ["requirements.txt", "some-pkg", "NONE", "requirements"],
+    ["requirements-dev.txt", "pytest", "NONE", "requirements", "dev"],
+    ["pyproject.toml", "requests", "NONE", "pyproject"],
+    ["pyproject.toml", "mutual-dep", "NONE", "pyproject"],
+    ["pyproject.toml", "uvicorn", "NONE", "pyproject"],
+    ["pyproject.toml", "hypothesis", "NONE", "pyproject", "dev"],
+    ["pyproject.toml", "rich", "NONE", "pyproject"],
+    ["pyproject.toml", "black", "NONE", "pyproject", "dev"],
+    ["pyproject.toml", "sphinx", "NONE", "pyproject", "dev"]
+  ]},
+  "devlinkage": {"edges": [
+    ["app/main.py", "gplib", "GPL-3.0-only", "vendor"],
+    ["tests/test_a.py", "gplib", "GPL-3.0-only", "vendor", "dev"],
+    ["test/helper.py", "gplib", "GPL-3.0-only", "vendor", "dev"],
+    ["testing/h.py", "gplib", "GPL-3.0-only", "vendor", "dev"],
+    ["docs/conf.py", "gplib", "GPL-3.0-only", "vendor", "dev"],
+    ["examples/demo.py", "gplib", "GPL-3.0-only", "vendor", "dev"],
+    ["app/conftest.py", "gplib", "GPL-3.0-only", "vendor", "dev"],
+    ["app/check_test.py", "gplib", "GPL-3.0-only", "vendor", "dev"],
+    ["app/test_x.py", "gplib", "GPL-3.0-only", "vendor", "dev"],
+    ["app/contest.py", "gplib", "GPL-3.0-only", "vendor"]
+  ]},
+  "pyonly": {"regex_fallbacks": 1, "edges": [
+    ["app/old.py", "gplib", "GPL-2.0-only", "vendor"]
+  ]},
+  "chain": {"edges": [
+    ["app/main.py", "wrap", "Apache-2.0", "dist-info"],
+    ["lib/wrap/__init__.py", "deepcopyleft", "GPL-3.0-or-later", "dist-info"]
+  ], "chains": {"lib/wrap/__init__.py->deepcopyleft": [["app/main.py", "lib/wrap/__init__.py", "deepcopyleft"]]}}
+}

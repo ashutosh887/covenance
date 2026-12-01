@@ -1,7 +1,14 @@
 {
   "TaintTrace": {
     "entityTypes": {
-      "Repo": { "shape": { "type": "Record", "attributes": {} } },
+      "Repo": {
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "waivers": { "type": "Set", "element": { "type": "String" }, "required": true }
+          }
+        }
+      },
       "License": {
         "shape": {
           "type": "Record",
@@ -19,7 +26,11 @@
           "resourceTypes": ["License"],
           "context": {
             "type": "Record",
-            "attributes": { "distribution": { "type": "String", "required": true } }
+            "attributes": {
+              "distribution": { "type": "String", "required": true },
+              "linkage": { "type": "String", "required": true },
+              "package_key": { "type": "String", "required": true }
+            }
           }
         }
       }

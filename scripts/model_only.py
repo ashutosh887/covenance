@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "walker"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from walk import walk
-from scan_agent import repo_text
+from scan_common import repo_files, repo_text
 
 MODEL = os.environ.get("TT_MODEL", "openai.gpt-oss-120b")
 URL = "https://bedrock-mantle.us-east-1.api.aws/v1/chat/completions"
@@ -44,7 +44,7 @@ def scan(fixture, run):
     edges = walk(path)
     listing = "\n".join(f"- {e['file']} imports {e['dependency']}" for e in edges)
     started = time.time()
-    answer = ask(f"Import edges:\n{listing}\n\nRepository contents:\n{repo_text(path)}")
+    answer = ask(f"Import edges:\n{listing}\n\nRepository contents:\n{repo_text(repo_files(path))}")
     return {"fixture": fixture, "mode": "model_only", "model": MODEL, "run": run,
             "seconds": round(time.time() - started, 3), "edges": len(edges),
             "results": parse(answer), "answer": answer}

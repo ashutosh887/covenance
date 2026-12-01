@@ -9,3 +9,5 @@ web/dist/
 .vercel/
 .env*
 site/.gitignore
+
+!fixtures-js/**/node_modules/

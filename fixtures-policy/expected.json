@@ -1,0 +1,46 @@
+{
+  "linkage": {
+    "what": "GPL and AGPL imported only from tests/ are allowed by R5, the same GPL import in app/ is denied by R2",
+    "context": {"distribution": "distributed", "waivers": []},
+    "edges": 4,
+    "decisions": [
+      {"file": "app/main.py", "dependency": "gplib", "decision": "DENY", "rule_id": "R2-strong-copyleft-deny"},
+      {"file": "app/main.py", "dependency": "permlib", "decision": "ALLOW", "rule_id": "R1-permissive-allow"},
+      {"file": "tests/test_main.py", "dependency": "gplib", "decision": "ALLOW", "rule_id": "R5-dev-linkage-allow"},
+      {"file": "tests/test_main.py", "dependency": "netsrv", "decision": "ALLOW", "rule_id": "R5-dev-linkage-allow"}
+    ],
+    "memo_contains": ["Allowed on a recorded basis", "dev or test linkage"]
+  },
+  "internal": {
+    "what": "internal distribution allows GPL by R7 and still denies AGPL by R3",
+    "context": {"distribution": "internal", "waivers": []},
+    "edges": 3,
+    "decisions": [
+      {"file": "app/main.py", "dependency": "gplib", "decision": "ALLOW", "rule_id": "R7-internal-copyleft-allow"},
+      {"file": "app/main.py", "dependency": "netsrv", "decision": "DENY", "rule_id": "R3-network-copyleft-deny"},
+      {"file": "app/main.py", "dependency": "permlib", "decision": "ALLOW", "rule_id": "R1-permissive-allow"}
+    ],
+    "memo_contains": ["Distribution: internal", "internal use only"]
+  },
+  "waived": {
+    "what": "a counsel waiver on gplib at GPL-3.0-only is allowed by R6 and recorded with who and why, deepgpl has no waiver and is denied",
+    "context": {"distribution": "distributed", "waivers": [
+      {"package": "gplib", "spdx_id": "GPL-3.0-only", "by": "R. Alvarez, outside counsel", "why": "commercial licence purchased, order 4471"}]},
+    "edges": 2,
+    "decisions": [
+      {"file": "app/main.py", "dependency": "deepgpl", "decision": "DENY", "rule_id": "R2-strong-copyleft-deny"},
+      {"file": "app/main.py", "dependency": "gplib", "decision": "ALLOW", "rule_id": "R6-counsel-waiver-permit"}
+    ],
+    "memo_contains": ["Waived by R. Alvarez, outside counsel: commercial licence purchased, order 4471"]
+  },
+  "waiver_mismatch": {
+    "what": "a waiver written for gplib at GPL-2.0-only does not cover the GPL-3.0-only package",
+    "context": {"distribution": "distributed", "waivers": [
+      {"package": "gplib", "spdx_id": "GPL-2.0-only", "by": "R. Alvarez, outside counsel", "why": "commercial licence purchased, order 4471"}]},
+    "edges": 1,
+    "decisions": [
+      {"file": "app/main.py", "dependency": "gplib", "decision": "DENY", "rule_id": "R2-strong-copyleft-deny"}
+    ],
+    "memo_contains": ["Decision: DENY by R2-strong-copyleft-deny"]
+  }
+}

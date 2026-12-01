@@ -1,0 +1,11 @@
+{
+  "name": "acme-app",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "tiny-util": "^1.0.0"
+  },
+  "devDependencies": {
+    "gpl-test-kit": "^1.0.0"
+  }
+}

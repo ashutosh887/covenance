@@ -1,0 +1,17 @@
+[project]
+name = "demo"
+dependencies = ["requests>=2", "Mutual-Dep"]
+
+[project.optional-dependencies]
+web = ["uvicorn"]
+test = ["hypothesis"]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+rich = "^13"
+
+[tool.poetry.group.dev.dependencies]
+black = "^24"
+
+[tool.poetry.group.docs.dependencies]
+sphinx = "^7"

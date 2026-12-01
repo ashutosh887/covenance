@@ -1,0 +1,7 @@
+# runtime
+flask>=2.0  # web
+gplthing==1.0
+-r base.txt
+-e .
+git+https://example.invalid/x.git
+Some_Pkg[extra]~=1.2 ; python_version > "3.8"

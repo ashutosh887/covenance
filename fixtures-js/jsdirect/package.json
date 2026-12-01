@@ -1,0 +1,9 @@
+{
+  "name": "acme-app",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@acme/gpl-widget": "^1.0.0",
+    "tiny-util": "^1.0.0"
+  }
+}

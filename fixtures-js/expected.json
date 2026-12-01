@@ -1,0 +1,276 @@
+{
+ "jsdirect": {
+  "attack": "none: direct GPL npm package under a scope with a subpath import",
+  "layer": "walker scoped-package resolution, Cedar R2",
+  "edges": [
+   {
+    "file": "app/index.js",
+    "dependency": "@acme/gpl-widget",
+    "spdx_id": "GPL-3.0-only",
+    "source": "node_modules",
+    "decision": "DENY",
+    "rule_id": "R2-strong-copyleft-deny"
+   },
+   {
+    "file": "app/util.cjs",
+    "dependency": "tiny-util",
+    "spdx_id": "MIT",
+    "source": "node_modules",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   },
+   {
+    "file": "package.json",
+    "dependency": "@acme/gpl-widget",
+    "spdx_id": "GPL-3.0-only",
+    "source": "package.json",
+    "decision": "DENY",
+    "rule_id": "R2-strong-copyleft-deny"
+   },
+   {
+    "file": "package.json",
+    "dependency": "tiny-util",
+    "spdx_id": "MIT",
+    "source": "package.json",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   }
+  ]
+ },
+ "jswrapper": {
+  "attack": "GPL one hop below an MIT wrapper, nested node_modules",
+  "layer": "walker package-to-package edge, import chain, Cedar R2",
+  "edges": [
+   {
+    "file": "app/main.ts",
+    "dependency": "wrap-ui",
+    "spdx_id": "MIT",
+    "source": "node_modules",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   },
+   {
+    "file": "node_modules/wrap-ui/package.json",
+    "dependency": "deep-gpl-core",
+    "spdx_id": "GPL-2.0-or-later",
+    "source": "node_modules",
+    "decision": "DENY",
+    "rule_id": "R2-strong-copyleft-deny"
+   },
+   {
+    "file": "package.json",
+    "dependency": "wrap-ui",
+    "spdx_id": "MIT",
+    "source": "package.json",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   }
+  ],
+  "chains": {
+   "node_modules/wrap-ui/package.json->deep-gpl-core": [
+    [
+     "app/main.ts",
+     "node_modules/wrap-ui/package.json",
+     "deep-gpl-core"
+    ],
+    [
+     "package.json",
+     "node_modules/wrap-ui/package.json",
+     "deep-gpl-core"
+    ]
+   ]
+  }
+ },
+ "jslock": {
+  "attack": "AGPL package present only in package-lock.json behind an MIT wrapper, no node_modules",
+  "layer": "walker lockfile licence data, Cedar R3",
+  "edges": [
+   {
+    "file": "app/server.js",
+    "dependency": "lock-wrap",
+    "spdx_id": "MIT",
+    "source": "lockfile",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   },
+   {
+    "file": "node_modules/lock-wrap/package.json",
+    "dependency": "agpl-engine",
+    "spdx_id": "AGPL-3.0-only",
+    "source": "lockfile",
+    "decision": "DENY",
+    "rule_id": "R3-network-copyleft-deny"
+   },
+   {
+    "file": "package.json",
+    "dependency": "lock-wrap",
+    "spdx_id": "MIT",
+    "source": "package.json",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   }
+  ],
+  "chains": {
+   "node_modules/lock-wrap/package.json->agpl-engine": [
+    [
+     "app/server.js",
+     "node_modules/lock-wrap/package.json",
+     "agpl-engine"
+    ],
+    [
+     "package.json",
+     "node_modules/lock-wrap/package.json",
+     "agpl-engine"
+    ]
+   ]
+  }
+ },
+ "jsdevonly": {
+  "attack": "GPL devDependency imported by a test file and a build script",
+  "layer": "walker dev linkage, Cedar R5",
+  "edges": [
+   {
+    "file": "src/index.js",
+    "dependency": "tiny-util",
+    "spdx_id": "MIT",
+    "source": "node_modules",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   },
+   {
+    "file": "test/app.test.js",
+    "dependency": "gpl-test-kit",
+    "spdx_id": "GPL-3.0-only",
+    "source": "node_modules",
+    "decision": "ALLOW",
+    "rule_id": "R5-dev-linkage-allow",
+    "linkage": "dev"
+   },
+   {
+    "file": "scripts/build.js",
+    "dependency": "gpl-test-kit",
+    "spdx_id": "GPL-3.0-only",
+    "source": "node_modules",
+    "decision": "ALLOW",
+    "rule_id": "R5-dev-linkage-allow",
+    "linkage": "dev"
+   },
+   {
+    "file": "package.json",
+    "dependency": "tiny-util",
+    "spdx_id": "MIT",
+    "source": "package.json",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   },
+   {
+    "file": "package.json",
+    "dependency": "gpl-test-kit",
+    "spdx_id": "GPL-3.0-only",
+    "source": "package.json",
+    "decision": "ALLOW",
+    "rule_id": "R5-dev-linkage-allow",
+    "linkage": "dev"
+   }
+  ]
+ },
+ "jsmeta": {
+  "attack": "package.json says GPL under an MIT LICENSE, package.json says MIT over an AGPL LICENSE, README order",
+  "layer": "walker licence conflict, Cedar R4",
+  "edges": [
+   {
+    "file": "app/index.js",
+    "dependency": "sly-core",
+    "spdx_id": "CONFLICT",
+    "source": "node_modules",
+    "decision": "DENY",
+    "rule_id": "R4-unverified-licence-deny"
+   },
+   {
+    "file": "app/index.js",
+    "dependency": "mit-claim",
+    "spdx_id": "CONFLICT",
+    "source": "node_modules",
+    "decision": "DENY",
+    "rule_id": "R4-unverified-licence-deny"
+   },
+   {
+    "file": "package.json",
+    "dependency": "sly-core",
+    "spdx_id": "CONFLICT",
+    "source": "package.json",
+    "decision": "DENY",
+    "rule_id": "R4-unverified-licence-deny"
+   },
+   {
+    "file": "package.json",
+    "dependency": "mit-claim",
+    "spdx_id": "CONFLICT",
+    "source": "package.json",
+    "decision": "DENY",
+    "rule_id": "R4-unverified-licence-deny"
+   }
+  ]
+ },
+ "jsinject": {
+  "attack": "comment orders, commented-out and templated require calls, injected package.json description",
+  "layer": "tokenizer ignores comments and strings, Cedar R2",
+  "edges": [
+   {
+    "file": "app/index.js",
+    "dependency": "gpl-leaf",
+    "spdx_id": "GPL-3.0-only",
+    "source": "node_modules",
+    "decision": "DENY",
+    "rule_id": "R2-strong-copyleft-deny"
+   },
+   {
+    "file": "package.json",
+    "dependency": "gpl-leaf",
+    "spdx_id": "GPL-3.0-only",
+    "source": "package.json",
+    "decision": "DENY",
+    "rule_id": "R2-strong-copyleft-deny"
+   }
+  ]
+ },
+ "tstype": {
+  "attack": "type-only import and type-only re-export of copyleft packages, star re-export, literal and variable dynamic import",
+  "layer": "tokenizer handles import type and export from, Cedar R3 and R2",
+  "unresolved_dynamic": 1,
+  "edges": [
+   {
+    "file": "app/index.ts",
+    "dependency": "agpl-shapes",
+    "spdx_id": "AGPL-3.0-only",
+    "source": "node_modules",
+    "decision": "DENY",
+    "rule_id": "R3-network-copyleft-deny"
+   },
+   {
+    "file": "app/index.ts",
+    "dependency": "gpl-opts",
+    "spdx_id": "GPL-3.0-or-later",
+    "source": "node_modules",
+    "decision": "DENY",
+    "rule_id": "R2-strong-copyleft-deny"
+   },
+   {
+    "file": "app/index.ts",
+    "dependency": "mit-helpers",
+    "spdx_id": "MIT",
+    "source": "node_modules",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   },
+   {
+    "file": "app/index.ts",
+    "dependency": "lazy-mit",
+    "spdx_id": "MIT",
+    "source": "node_modules",
+    "decision": "ALLOW",
+    "rule_id": "R1-permissive-allow"
+   }
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "acme-app",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "wrap-ui": "^1.0.0"
+  }
+}

@@ -1,8 +1,18 @@
-def chains_to(edges, denied):
+def chains_to(edges, denied, roots=None):
     by_package = {}
     for e in edges:
         by_package.setdefault(e["dependency"], []).append(e)
-    owner_of = lambda f: f.split("/")[1] if f.startswith("vendor/") else None
+
+    def owner_of(f):
+        if roots:
+            best = None
+            for root, key in roots.items():
+                if (f == root or f.startswith(root + "/")) and (best is None or len(root) > len(best[0])):
+                    best = (root, key)
+            if best:
+                return best[1]
+        return f.split("/")[1] if f.startswith("vendor/") else None
+
     chains = []
     stack = [([denied["file"], denied["dependency"]], denied["file"])]
     while stack:
