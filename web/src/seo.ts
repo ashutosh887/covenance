@@ -23,6 +23,7 @@ export const seoRoutes: string[] = [
   "/cases",
   ...caseNames.map((name) => `/cases/${name}`),
   "/attacks",
+  "/defences",
   "/real-repos",
   "/policy",
   "/proofs",
@@ -131,6 +132,13 @@ const staticPages: Record<string, StaticPage> = {
     description: `${attackCount} direct attacks on the live harness and ${variantCount} injection variants, with each breach recorded before and after hardening.`,
     headline: "Direct attacks and injection variants against the agent",
     crumbs: [{ name: "Attacks", path: "/attacks" }],
+  },
+  "/defences": {
+    title: "Defence layers, held-out and adaptive attacks | Covenance",
+    description:
+      "What each defence layer stops when switched off, results on attacks written by another model, and a check of the agent's closing text against Cedar.",
+    headline: "Defence layers, held-out attacks and the prose check",
+    crumbs: [{ name: "Defences", path: "/defences" }],
   },
   "/real-repos": {
     title: "Real repositories scanned beside ScanCode | Covenance",

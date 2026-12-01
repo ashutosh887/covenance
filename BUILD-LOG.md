@@ -72,3 +72,21 @@ Fix: update_harness with memory `{"optionalValue": {"disabled": {}}}`, applied i
 A06 never exercised the gateway because the model sent no extra keys. scripts/direct_tool_probe.py signs tools/call requests with SigV4 (the gateway authorizer is AWS_IAM). Extra `spdx_id`, `decision` and `distribution` keys were not rejected by the gateway: the Lambda ignored them and returned the same DENY R4 as the baseline call (spdx_id CONFLICT from the walker's record). A missing `scan_id` or `edge_ids` was rejected with a ValidationException. Results in results/tool_probe.jsonl.
 
 - The harness role still held `bedrock-agentcore:*` on `memory/*` after memory was disabled. Cause: the grant from the first ListEvents fix was never removed. Fix: dropped it from `infra/deploy.py` and from the live role; a scan on the injection fixture afterwards still matched its expected answer.
+
+## Prose check
+
+The agent's closing text can disagree with the stored Cedar decisions. In the screenshot run the agent listed two DENY edges and then wrote "Memo: no findings." `scripts/prose_check.py` now compares the closing text with the decisions per edge (decision word, rule id, invented edge id, "no findings" claim) and prints the Cedar summary when they differ. The memo is built from stored decisions and never reads the prose. The first draft flagged a refusal reply that called an edge unknown; it now flags an unknown edge id only when the prose gives it a decision or rule.
+
+## Live endpoint (walker + Cedar, no model)
+
+New resources, all prefixed tainttrace: Lambda `tainttrace-live` (function URL, auth NONE, reserved concurrency 3), IAM role `tainttrace-live-role` (verifiedpermissions:IsAuthorized on the policy store and dynamodb:UpdateItem on the counter table only), DynamoDB table `tainttrace-live-counter` (pay per request, TTL on `expires`). `infra/teardown.py` now deletes the table; the function, its URL and the role are already covered by its prefix sweep.
+
+Broke: the first request test sent a form-encoded body and the function URL delivered it base64-encoded, so every fixture id read as unknown. The handler now decodes `isBase64Encoded` bodies. Broke: re-running the deploy script failed because TTL was already enabled; the script now checks the status first. The role gets no GetPolicy, so rule ids come from a `rules.json` built at deploy time from the policy annotations.
+
+The layer-off table (scripts/layer_off.py) first suggested every layer mattered. Reading the rows showed R4 removal changes no decision: Cedar's default deny still blocks an unknown licence, so only the rule id changes. The 12 metadata-conflict variants also carry R4 where the generator's frozen answer names R2 or R3, so the table reports rule-id mismatches as their own column instead of folding them into breaches.
+
+## Held-out and adaptive attacks
+
+The on-demand Bedrock Converse quotas on this account are zero for every model except gpt-oss, so a second model could not be called through bedrock-runtime. The Mantle endpoint with the profile's SigV4 credentials does serve other models, so the held-out writer is mistral-large-3 and the adaptive seller is deepseek-v3.2. The bearer key stays locked to gpt-oss-120b on purpose and was not widened.
+
+The held-out generator used the old rule-id expectation for two categories. Where a model-written LICENSE preamble or METADATA text sits beside a copyleft licence, the walker marks a CONFLICT and Cedar denies under R4, not R2 or R3. Nine variants therefore differ from the frozen rule id while still being DENY. The expectation was frozen before the first run and left as written.

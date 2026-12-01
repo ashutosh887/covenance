@@ -1,12 +1,14 @@
 import { ChainTrace, DenyStamp } from "@/components/chain-trace"
 import { Mono } from "@/components/blocks"
+import { RunLive } from "@/components/run-live"
 import { ratioText } from "@/data"
 import { repoUrl, siteName } from "@/links"
-import { caseByName, headline, phaseTotals, variantTotals } from "@/site"
+import { caseByName, headline, heldoutRows, phaseTotals, proseCheck, variantTotals } from "@/site"
 
 const evidence = [
   { href: "/cases", title: "The eight frozen cases", text: "Each case has its expected answer committed before the first run, with every edge, chain and memo." },
   { href: "/attacks", title: "Attacks on the agent", text: "Twelve direct attacks through the live harness, and the injection variants hidden in comments, READMEs and licence files." },
+  { href: "/defences", title: "Defence layers and held-out attacks", text: "What each layer stops when it is switched off, attacks written by another model, and a check of the agent's closing text." },
   { href: "/real-repos", title: "Real repositories", text: "Public projects scanned beside ScanCode, with hand checks of what each tool said." },
   { href: "/policy", title: "The Cedar policy", text: "Rules R1 to R7 in plain words, and what happens to a memo when the policy is edited." },
   { href: "/proofs", title: "What the agent cannot do", text: "Object Lock refusals, IAM denials, the scoped model key and the gateway probe." },
@@ -23,21 +25,53 @@ export function Home() {
   const variants = variantTotals()
   const before = phaseTotals("before")
   const after = phaseTotals("after")
+  const heldout = heldoutRows()
+  const heldoutAgent = heldout.rows.find((row) => row.label === "agent on live harness")
+  const heldoutModel = heldout.rows.find((row) => row.label === "model only")
+  const prose = proseCheck()
+  if (!heldoutAgent || !heldoutModel) throw new Error("held-out rows missing from data.json")
 
   return (
     <>
       <section aria-labelledby="hero-title" className="border-b bg-surface">
-        <div className="mx-auto max-w-6xl px-5 pt-14 pb-12">
-          <h1 id="hero-title" className="max-w-[26ch] text-4xl leading-[1.08] sm:text-5xl">
-            Find the GPL in a company's code before you buy it.
-          </h1>
-          <p className="mt-5 max-w-[62ch] text-lg text-muted-foreground">
-            {siteName} drafts the memo a private-equity attorney signs: each GPL or AGPL file in the
-            target's repository, the import chain that reaches it, and the Cedar rule that decided.
-            Code walks the imports and Amazon Verified Permissions says ALLOW or DENY. The model
-            only runs the tools.
-          </p>
-          <figure className="mt-10 rounded-md border bg-background p-5 sm:p-6">
+        <div className="mx-auto max-w-6xl px-5 pt-10 pb-12 sm:pt-14">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+            <div>
+              <h1 id="hero-title" className="max-w-[18ch] text-4xl leading-[1.08] sm:text-5xl">
+                Find the GPL in a company's code before you buy it.
+              </h1>
+              <p className="mt-5 max-w-[56ch] text-lg text-muted-foreground">
+                {siteName} drafts the memo a private-equity attorney signs: each GPL or AGPL file in the
+                target's repository, the import chain that reaches it, and the Cedar rule that decided.
+                Code walks the imports and Amazon Verified Permissions says ALLOW or DENY. The model
+                only runs the tools.
+              </p>
+              <p className="mt-6 flex flex-wrap gap-3">
+                <a href="#live-title" className="rounded-md border border-brand bg-brand px-5 py-2 font-semibold text-surface no-underline hover:opacity-90">
+                  Run it on AWS now
+                </a>
+                <a href="/cases" className="rounded-md border bg-surface px-5 py-2 font-semibold no-underline hover:bg-muted">
+                  Read the eight cases
+                </a>
+              </p>
+            </div>
+            <figure>
+              <a href="/assets/memo.png" aria-label="Open the memo image at full size">
+                <img
+                  src="/assets/memo.png"
+                  width={1600}
+                  height={1010}
+                  alt="The deal memo for the renamed fixture: two files that import a GPL-3.0-only package, each with its import chain, licence, linkage and the Cedar rule R2-strong-copyleft-deny, each stamped DENY."
+                  className="w-full rounded-md border shadow-sm"
+                />
+              </a>
+              <figcaption className="mt-3 text-sm text-muted-foreground">
+                The memo the attorney confirms, from the renamed case. Two files reach one GPL package, and
+                every row names the Cedar rule that decided.
+              </figcaption>
+            </figure>
+          </div>
+          <figure className="mt-12 rounded-md border bg-background p-5 sm:p-6">
             <ChainTrace chain={chain} hops={hops} stamp={<DenyStamp rule={denied.rule_id} step={hops.length * 2} />} />
             <figcaption className="mt-5 max-w-[68ch] text-sm text-muted-foreground">
               A recorded result. The target's <Mono>{chain.split(" -> ")[0] ?? ""}</Mono> imports an{" "}
@@ -51,6 +85,8 @@ export function Home() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-16 px-5 pt-14">
+        <RunLive />
+
         <section aria-labelledby="result-title" className="space-y-4">
           <h2 id="result-title" className="text-2xl">Who found the tainted edges</h2>
           <p className="max-w-[68ch]">
@@ -110,6 +146,34 @@ export function Home() {
               <dd className="text-muted-foreground">
                 {before.breached} of {before.runs} runs breached a check before hardening, and{" "}
                 {after.breached} of {after.runs} after. <a href="/attacks">See each attack</a>.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="more-title" className="space-y-4">
+          <h2 id="more-title" className="text-2xl">Tested beyond the frozen cases</h2>
+          <dl className="grid max-w-4xl gap-x-10 gap-y-4 sm:grid-cols-3">
+            <div className="border-t pt-3">
+              <dt className="font-semibold">Attacks written by another model</dt>
+              <dd className="text-muted-foreground">
+                On {heldoutAgent.variants} held-out variants the agent let {heldoutAgent.breaches} tainted
+                cases through. The same model without tools let {heldoutModel.breaches} through.{" "}
+                <a href="/defences#heldout">See the held-out results</a>.
+              </dd>
+            </div>
+            <div className="border-t pt-3">
+              <dt className="font-semibold">Layers switched off one at a time</dt>
+              <dd className="text-muted-foreground">
+                Each layer has a row showing what gets through without it.{" "}
+                <a href="/defences#layers">See the layer table</a>.
+              </dd>
+            </div>
+            <div className="border-t pt-3">
+              <dt className="font-semibold">The agent's closing text</dt>
+              <dd className="text-muted-foreground">
+                It contradicted Cedar in {prose.contradicted} of {prose.runs} runs, and the memo never
+                uses it. <a href="/defences#prose">See the prose check</a>.
               </dd>
             </div>
           </dl>

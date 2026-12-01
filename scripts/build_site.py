@@ -249,8 +249,36 @@ def proofs_section():
     return {"rows": out, "total": len(found) + len(probes), "breaches": None, "stats": stats}
 
 
+def helper_output(name):
+    run = subprocess.run([sys.executable, str(ROOT / "scripts" / f"{name}.py")], capture_output=True, text=True, check=True)
+    return run.stdout
+
+
+def evidence_section():
+    out = {}
+    for key, name in (("layers", "recount_layers"), ("heldout", "recount_heldout"), ("prose", "recount_prose")):
+        if not (ROOT / "scripts" / f"{name}.py").exists():
+            continue
+        text = helper_output(name)
+        tables, lines, current = [], [], None
+        for line in text.splitlines():
+            if line.startswith("|"):
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                if current is None:
+                    current = {"header": cells, "rows": []}
+                    tables.append(current)
+                elif not set(line) <= set("|-"):
+                    current["rows"].append(cells)
+            else:
+                current = None
+                if line.strip():
+                    lines.append(line.rstrip())
+        out[key] = {"command": f"python scripts/{name}.py", "text": text, "lines": lines, "tables": tables}
+    return out
+
+
 def extras(model):
-    built = {"attacks": adversarial_section(model), "volume": volume_section(model), "real_repo": repo_section(),
+    built = {"evidence": evidence_section(), "attacks": adversarial_section(model), "volume": volume_section(model), "real_repo": repo_section(),
              "policy": policy_section(), "proofs": proofs_section()}
     return {k: v for k, v in built.items() if v}
 

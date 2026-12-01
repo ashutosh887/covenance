@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 const navItems = [
   { href: "/cases", label: "Cases" },
   { href: "/attacks", label: "Attacks" },
+  { href: "/defences", label: "Defences" },
   { href: "/real-repos", label: "Real repositories" },
   { href: "/policy", label: "Policy" },
   { href: "/proofs", label: "Proofs" },

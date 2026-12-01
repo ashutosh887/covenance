@@ -144,7 +144,21 @@ export interface SiteData {
   model: string
   built_utc: string
   cedar_rules: CedarRule[]
-  extras: Partial<Record<"attacks" | "volume" | "real_repo" | "policy" | "proofs", ExtraSection>>
+  extras: Partial<Record<"attacks" | "volume" | "real_repo" | "policy" | "proofs", ExtraSection>> & {
+    evidence?: Partial<Record<"layers" | "heldout" | "prose", EvidenceBlock>>
+  }
+}
+
+export interface EvidenceTable {
+  header: string[]
+  rows: string[][]
+}
+
+export interface EvidenceBlock {
+  command: string
+  text: string
+  lines: string[]
+  tables: EvidenceTable[]
 }
 
 export interface Ratio {
@@ -288,7 +302,7 @@ export function field(row: ExtraRow, key: string): string {
   return typeof value === "string" ? value : ""
 }
 
-export function extraSection(site: SiteData, key: keyof SiteData["extras"]): ExtraSection {
+export function extraSection(site: SiteData, key: "attacks" | "volume" | "real_repo" | "policy" | "proofs"): ExtraSection {
   const section = site.extras[key]
   if (!section) throw new Error(`data.json has no ${key} section`)
   return section

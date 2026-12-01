@@ -16,6 +16,7 @@ iam = boto3.client("iam", region_name=REGION)
 lam = boto3.client("lambda", region_name=REGION)
 ctl = boto3.client("bedrock-agentcore-control", region_name=REGION)
 logs = boto3.client("logs", region_name=REGION)
+ddb = boto3.client("dynamodb", region_name=REGION)
 
 
 def log(msg):
@@ -95,6 +96,14 @@ def buckets():
             log(f"deleted bucket {b.name}")
 
 
+def tables():
+    for page in ddb.get_paginator("list_tables").paginate():
+        for name in page["TableNames"]:
+            if name.startswith(PREFIX):
+                ddb.delete_table(TableName=name)
+                log(f"deleted table {name}")
+
+
 def guardrails():
     br = boto3.client("bedrock", region_name=REGION)
     for g in br.list_guardrails()["guardrails"]:
@@ -137,6 +146,7 @@ def leftovers():
     found += [g["name"] for g in ctl.list_gateways()["items"] if g["name"].startswith(PREFIX)]
     found += [f["FunctionName"] for f in lam.list_functions()["Functions"] if f["FunctionName"].startswith(PREFIX)]
     found += [r["RoleName"] for r in iam.list_roles()["Roles"] if r["RoleName"].startswith(PREFIX)]
+    found += [t for t in ddb.list_tables()["TableNames"] if t.startswith(PREFIX)]
     found += [u["UserName"] for u in iam.list_users()["Users"] if u["UserName"].startswith(PREFIX)]
     found += [s["policyStoreId"] for s in vp.list_policy_stores()["policyStores"]
               if (s.get("description") or "").startswith(PREFIX)]
@@ -150,6 +160,7 @@ if __name__ == "__main__":
     functions()
     roles()
     buckets()
+    tables()
     guardrails()
     policy_stores()
     model_key()

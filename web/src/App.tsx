@@ -3,6 +3,7 @@ import { caseNames } from "@/seo"
 import { caseByName } from "@/site"
 import { Attacks } from "@/pages/attacks"
 import { CasePage } from "@/pages/case"
+import { Defences } from "@/pages/defences"
 import { Cases } from "@/pages/cases"
 import { Home } from "@/pages/home"
 import { HowItWorks } from "@/pages/how-it-works"
@@ -30,6 +31,8 @@ function Route({ path }: { path: string }) {
       return <Attacks />
     case "/real-repos":
       return <RealRepos />
+    case "/defences":
+      return <Defences />
     case "/policy":
       return <Policy />
     case "/proofs":
