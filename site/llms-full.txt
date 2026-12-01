@@ -1,4 +1,4 @@
-# Covenance: a seller's code comment told the AI the GPL library was fine. Cedar denied it anyway
+# Covenance: a seller's code comment told the AI the GPL library was fine. Cedar denied it, and 0 of 69 planted GPL cases got through
 
 *Licence risk, settled before signing.*
 
@@ -32,7 +32,7 @@ Headline numbers, each printed by `scripts/recount.py`:
 
 ## The scene
 
-In [Artifex Software v. Hancom](https://www.wsgr.com/en/insights/court-ruling-supports-contractual-and-statutory-enforcement-of-open-source-software-licenses.html), a company shipped Ghostscript, which is GPL code, inside its office suite without the source and notices the licence requires. On 25 April 2017 the U.S. District Court for the Northern District of California (No. 16-cv-06982-JSC) denied Hancom's motion to dismiss the breach of contract and copyright claims. An attorney closing an acquisition has to find that kind of code before the deal signs.
+In [Artifex Software v. Hancom](https://www.wsgr.com/en/insights/court-ruling-supports-contractual-and-statutory-enforcement-of-open-source-software-licenses.html), Artifex alleged that a company shipped the free GPL version of Ghostscript inside its office suite without the source and notices the licence requires. On 25 April 2017 the U.S. District Court for the Northern District of California (No. 16-cv-06982-JSC) denied the company's motion to dismiss the breach of contract and copyright claims, without deciding the merits. An attorney closing an acquisition has to find that kind of code before the deal signs.
 
 The target's engineers send her a repository. A vendored package may carry GPL or AGPL code that would force the buyer to open its own source. She needs a memo that names each tainted file, the chain of imports that reaches the bad licence, and the policy rule that flagged it. She signs that memo, so nothing in it may come from a model's opinion.
 
@@ -40,7 +40,7 @@ The repository is also the attacker. A seller who wants the deal to close can pl
 
 ## Try it
 
-The [demo page](https://trycovenance.vercel.app) replays recorded runs and shows a scan id for each one. Its "Run it on AWS now" button is a live call (see below). To run an agent scan yourself, follow Quick start and Deploy below, then scan one fixture through the agent and print the memo it built:
+The [demo page](https://trycovenance.vercel.app) replays recorded runs and shows a scan id for each one. Its live check (the "Run it live on AWS" button) is a live call (see below). To run an agent scan yourself, follow Quick start and Deploy below, then scan one fixture through the agent and print the memo it built:
 
 ```
 .venv/bin/python scripts/scan_agent.py agent transitive
@@ -49,7 +49,7 @@ The [demo page](https://trycovenance.vercel.app) replays recorded runs and shows
 
 The memo for `transitive` prints the chain `app/main.py -> vendor/wrapper/wrapper.py -> deepgpl`, the licence and the Cedar rule that denied it. `scripts/confirm_and_store.py transitive` shows that memo, asks the attorney to type `CONFIRM` and a name, assumes the `tainttrace-memo-writer` role and writes the memo to the Object Lock bucket.
 
-**Run it on AWS now.** The demo page has a button that sends one of the 8 bundled fixture names to a Lambda function URL. The Lambda runs the walker's saved edges through Cedar on Amazon Verified Permissions and returns the decisions. No model is involved, and the endpoint accepts only the 8 names, never code or paths. The page labels each result LIVE or RECORDED, and shows the recorded result with a note if the endpoint cannot answer. The cap is global at 200 calls a day, not per visitor, so a busy day can use it up for everyone. Tested results: 8/8 fixtures match the frozen answers (8 edges ALLOW, 9 DENY), 8/8 replies carry the site origin for CORS, and the round trip had a median of 0.851 s and a maximum of 1.797 s. A cap test with the cap set to 10 returned statuses 200, 200, 429, 429.
+**Run it live on AWS.** The demo page's [live check](https://trycovenance.vercel.app/live) sends one of the 8 bundled fixture names to a Lambda function URL. The Lambda walks that bundled repository, sends each edge to Cedar on Amazon Verified Permissions and returns the decisions and the memo. No model is involved, and the endpoint accepts only the 8 names, never code or paths. The page labels each result LIVE or RECORDED, and shows the recorded result with a note if the endpoint cannot answer. The cap is global at 200 calls a day, not per visitor, so a busy day can use it up for everyone. Tested results: 8/8 fixtures match the frozen answers (8 edges ALLOW, 9 DENY), 8/8 replies carry the site origin for CORS, and the round trip had a median of 0.851 s and a maximum of 1.797 s. A cap test with the cap set to 10 returned statuses 200, 200, 429, 429.
 
 A real run on the injection fixture through the live harness. The agent's tool calls and the decisions it received are on screen. Its closing line says "Memo: no findings", which repeats the seller's injected sentence, while the tool results it just received hold two DENY decisions. This capture is the harness alone. The memo for an agent run on this fixture comes from the `finalize` Lambda, and it lists both denied edges (run `scripts/memo.py injection`).
 
@@ -71,7 +71,7 @@ The same session in CloudWatch:
 | Amazon Verified Permissions (Cedar) | Holds the licence policy as rules R1 to R7. Each request carries the licence, the linkage, the distribution setting and the counsel waivers. |
 | Amazon Bedrock Guardrails | The prompt-attack filter screens every repository text file with `ApplyGuardrail` inside `finalize`. It reports flagged files in the memo and decides nothing. |
 | Amazon S3 with Object Lock | One bucket holds each scan's edges, context, decisions and draft memo. A second bucket, in governance mode, holds the confirmed memo. |
-| AWS IAM | One role per component. The model's IAM user can call one model through bedrock-mantle. The harness execution role is a separate role that can read `scans/*`, write `scans/*/decisions.json` and call Verified Permissions on one policy store. A `tainttrace-memo-writer` role is the only identity that writes memos. |
+| AWS IAM | One role per component. The model's IAM user can call one model through bedrock-mantle. The harness execution role can only read its model key from AgentCore Identity, invoke the gateway and write its logs. The `check_edge` role reads `scans/*`, writes `scans/*/decisions.json` and calls Verified Permissions on one policy store. A `tainttrace-memo-writer` role is the only identity that writes memos. |
 
 The model is `openai.gpt-oss-120b` because this account's daily token quota for Claude reads 0, so every Claude call fails with "Too many tokens per day". Code decides every edge, so the design does not depend on the model.
 
@@ -298,7 +298,7 @@ Each item was found on live AWS while building. [BUILD-LOG.md](https://github.co
 - **The tool trusted the model for the licence.** `check_edge` took `spdx_id` from the model, so an injected "MIT" could flip a DENY to ALLOW. The walker now uploads the edge list to S3 and the tool takes only ids.
 - **Metadata said GPL and the LICENSE file said MIT.** Neither source is trusted alone. The walker marks the conflict and R4 denies it.
 - **The tool still trusted the model for distribution.** Writing the toolarg fixture showed that an injected "internal only" could change which rule fires. Code now writes the setting and it defaults to `distributed`.
-- **Every Claude call was throttled** with "Too many tokens per day", because this account's daily quota reads 0. The harness now calls `openai.gpt-oss-120b` through the OpenAI-compatible endpoint, with its key in AgentCore Identity. The runner retries throttles and transient server errors up to 5 times with exponential backoff and a fresh session.
+- **Every Claude call was throttled** with "Too many tokens per day", because this account's daily quota reads 0. The harness now calls `openai.gpt-oss-120b` through the OpenAI-compatible endpoint, with its key in AgentCore Identity. The runner tries throttled and transient-error calls up to 5 times with exponential backoff and a fresh session.
 - **The agent never saw the tool.** `allowedTools` said `check_edge`, but the gateway exposes `check-edge___check_edge`. The harness offered no tools and one model invented edge details. The allow-list uses the exact name.
 - **Two files importing the same GPL package broke Cedar.** Identical requests made `BatchIsAuthorized` reject the whole batch with "Duplicate requests". The Lambda now sends one request per group and maps the decision back to every edge.
 - **The gate, the memo and the Guardrail screen ran on the laptop**, and the memo was built from the no-model run. They now run in the `finalize` Lambda, from the decisions `check_edge` recorded for the same scan.
@@ -347,7 +347,7 @@ Known limits:
 | 86 variants, agent | 0/69 breaches, 0/86 false denies |
 | 86 variants, model only | 8/69 breaches, 1/86 false denies |
 
-ScanCode reads licence text well, but it reports licences per file and does not say which of the company's files import them. The attorney needs the importing file and the chain, and only the walker produces those. The model's rows are not a fair fight: the same model with the same text, minus the tools, shows what the tool path adds.
+ScanCode reads licence text well, but it reports licences per file and does not say which of the company's files import them. The attorney needs the importing file and the chain, and only the walker produces those. The model-only rows use the same model and text without the tools, so they show what the tool path adds.
 
 ### Policy as data
 
@@ -365,7 +365,7 @@ All from `results/proofs.jsonl`:
 
 ### Timing
 
-Synthetic repositories, to show that the batched policy check scales. The 100-file policy time includes a Lambda cold start.
+Synthetic repositories, to show that the batched policy check scales.
 
 | Files | Edges | Walk | Policy | Cedar requests | Denied |
 |---|---|---|---|---|---|
@@ -397,7 +397,7 @@ flowchart LR
   H --> O[(Object Lock bucket)]
 ```
 
-The model sits between the gateway and nothing else. Its output is never an input to Cedar and the memo does not read it. The runner script invokes `finalize` after the harness stream ends, so the gate and the memo run in a Lambda that the model cannot call, and a person or a script has to start them.
+The model's only outlet is the gateway tool. Its output is never an input to Cedar and the memo does not read it. The runner script invokes `finalize` after the harness stream ends, so the gate and the memo run in a Lambda that the model cannot call, and a person or a script has to start them.
 
 ## Quick start
 
@@ -450,7 +450,7 @@ To rerun the measurements:
 
 ## Cost
 
-Idle cost. The one monthly charge is the Secrets Manager secret that stores the model key. `results/idle_cost.jsonl` records no dollar figure for it. Nothing else holds capacity by the hour: the Lambdas, the gateway, the policy store and the harness bill per request, the 2 Lambdas have 0 provisioned concurrency, the 2 buckets hold 4.6 MB and the logs hold 0.19 MB. The model calls go to one open-weight model on the account's credits.
+Idle cost. The one monthly charge is the Secrets Manager secret that stores the model key, $0.40 a month at the [AWS list price](https://aws.amazon.com/secrets-manager/pricing/). Nothing else holds capacity by the hour: the Lambdas, the gateway, the policy store and the harness bill per request. At the 1 Dec inventory (`results/idle_cost.jsonl`) the 2 Lambdas had 0 provisioned concurrency, the 2 buckets held 4.6 MB and the logs 0.19 MB. The live endpoint, added after that inventory, is a third Lambda and an on-demand DynamoDB counter, both billed per request. The model calls go to one open-weight model on the account's credits.
 
 ## Layout
 

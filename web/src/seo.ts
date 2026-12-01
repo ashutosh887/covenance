@@ -20,6 +20,7 @@ export type CaseName = (typeof caseNames)[number]
 
 export const seoRoutes: string[] = [
   "/",
+  "/live",
   "/cases",
   ...caseNames.map((name) => `/cases/${name}`),
   "/attacks",
@@ -121,6 +122,13 @@ const staticPages: Record<string, StaticPage> = {
     headline: "Covenance: code decides each licence verdict, the model orchestrates",
     crumbs: [],
   },
+  "/live": {
+    title: "Run the licence check live on AWS | Covenance",
+    description:
+      "Pick one of eight bundled repositories and run the import walker and Cedar on Amazon Verified Permissions live. No model runs, and no code is uploaded.",
+    headline: "Run the walker and Cedar live on AWS",
+    crumbs: [{ name: "Run it live", path: "/live" }],
+  },
   "/cases": {
     title: "Eight frozen fixture cases and their results | Covenance",
     description: `Eight fixtures committed with expected answers before any run. The agent got ${agentExact} exact, ${noModelExact} with the model removed.`,
@@ -163,7 +171,7 @@ const staticPages: Record<string, StaticPage> = {
   "/how-it-works": {
     title: "How Covenance works: walker, Cedar, agent | Covenance",
     description:
-      "Architecture and scan sequence: a deterministic walker emits edges, Verified Permissions decides each one, and the agent writes to S3 after confirmation.",
+      "Architecture and scan sequence: code walks the import edges, Verified Permissions decides each one, and a separate role files the confirmed memo.",
     headline: "How Covenance works",
     crumbs: [{ name: "How it works", path: "/how-it-works" }],
   },

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { CircleCheck, History, LoaderCircle, Play, Radio } from "lucide-react"
 import { Mono, Pre, Verdict } from "@/components/blocks"
 import type { CaseData, Decision } from "@/data"
 import { liveUrl } from "@/links"
@@ -79,9 +80,15 @@ async function callWithRetry(fixture: string, onAttempt: (n: number) => void): P
   throw last instanceof Error ? last : new Error("request failed")
 }
 
-function Badge({ tone, children }: { tone: "live" | "recorded"; children: string }) {
+export function Badge({ tone, children }: { tone: "live" | "recorded"; children: string }) {
   const style = tone === "live" ? "border-allow bg-allow-tint text-allow" : "border-border bg-muted text-foreground"
-  return <span className={`inline-block rounded-md border px-2 py-0.5 text-sm font-semibold ${style}`}>{children}</span>
+  const Icon = tone === "live" ? Radio : History
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${style}`}>
+      <Icon aria-hidden="true" className="size-3.5" />
+      {children}
+    </span>
+  )
 }
 
 function ResultTable({ rows }: { rows: LiveRow[] }) {
@@ -141,32 +148,22 @@ export function RunLive() {
   const selected = recordedCase(fixture)
 
   return (
-    <section aria-labelledby="live-title" className="space-y-4">
-      <h2 id="live-title" className="text-2xl">Run it on AWS now</h2>
-      <div className="grid max-w-4xl gap-x-10 gap-y-3 sm:grid-cols-2">
-        <p className="border-t pt-3">
-          <Badge tone="live">LIVE</Badge>{" "}
-          <span className="text-muted-foreground">
-            The import-graph walker and the Cedar policy on Amazon Verified Permissions run in
-            your browser's request. No model is involved.
-          </span>
-        </p>
-        <p className="border-t pt-3">
-          <Badge tone="recorded">RECORDED</Badge>{" "}
-          <span className="text-muted-foreground">
-            The agent runs, attacks, ScanCode and model-only comparisons elsewhere on this site
-            were run earlier and are replayed from saved results.
-          </span>
-        </p>
+    <section aria-labelledby="live-title" className="rounded-xl border bg-surface p-5 shadow-sm sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="live-title" className="flex items-center gap-2 text-xl">
+          <Radio aria-hidden="true" className="size-5 text-allow" />
+          Run it on AWS
+        </h2>
+        <Badge tone="live">LIVE: walker + Cedar, no model</Badge>
       </div>
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="block w-full text-sm font-medium sm:w-auto sm:max-w-full">
+      <div className="mt-5 flex flex-wrap items-end gap-3">
+        <label className="block w-full min-w-0 flex-1 text-sm font-medium sm:min-w-[22rem]">
           Bundled repository
           <select
             value={fixture}
             onChange={(e) => setFixture(e.target.value)}
             disabled={running}
-            className="mt-1 block w-full min-w-0 rounded-md border bg-surface px-3 py-2 text-base"
+            className="mt-1.5 block w-full min-w-0 rounded-md border bg-background px-3 py-2.5 text-base"
           >
             {site.cases.map((item) => (
               <option key={item.name} value={item.name}>{item.name}: {item.attack}</option>
@@ -177,40 +174,34 @@ export function RunLive() {
           type="button"
           onClick={run}
           disabled={running}
-          className="rounded-md border border-brand bg-brand px-5 py-2 text-base font-semibold text-surface hover:opacity-90 disabled:opacity-60 max-sm:w-full"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-2.5 text-base font-semibold text-surface hover:opacity-90 disabled:opacity-60 max-sm:w-full"
         >
-          {running ? "Running on AWS" : "Run it on AWS now"}
+          {running ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <Play aria-hidden="true" className="size-4 fill-current" />}
+          {running ? "Running on AWS" : "Run it on AWS"}
         </button>
       </div>
-      <p className="max-w-[68ch] text-sm text-muted-foreground">
-        The endpoint only accepts the eight bundled repository names, never code or paths. It is
-        rate limited to 200 calls a day. If it cannot answer, this page shows the recorded result
-        and says so.
-      </p>
-      <div aria-live="polite" className="space-y-3">
+      <div aria-live="polite" className="mt-5 space-y-3">
         {running && (
           <p className="text-sm text-muted-foreground">
             Calling AWS{outcome.attempt > 1 ? `, retry ${outcome.attempt - 1} of ${maxAttempts - 1}` : ""}.
           </p>
         )}
         {outcome.kind === "live" && (
-          <div className="space-y-3 rounded-md border bg-surface p-4">
-            <p>
-              <Badge tone="live">LIVE: walker + Cedar, no model</Badge>{" "}
-              <span className="text-sm text-muted-foreground">
-                {outcome.fixture}: {outcome.reply.edges} edges, walker and Cedar {outcome.reply.seconds} s,
-                round trip {outcome.roundTrip.toFixed(1)} s
-              </span>
+          <div className="space-y-3">
+            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <CircleCheck aria-hidden="true" className="size-4 text-allow" />
+              {outcome.fixture}: {outcome.reply.edges} edges, walker and Cedar {outcome.reply.seconds} s, round trip{" "}
+              {outcome.roundTrip.toFixed(1)} s
             </p>
             <ResultTable rows={outcome.reply.results} />
             <Pre label="Memo produced by the live run">{outcome.reply.memo}</Pre>
           </div>
         )}
         {outcome.kind === "recorded" && (
-          <div className="space-y-3 rounded-md border bg-surface p-4">
-            <p>
-              <Badge tone="recorded">RECORDED, not live</Badge>{" "}
-              <span className="text-sm text-muted-foreground">
+          <div className="space-y-3">
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              <Badge tone="recorded">RECORDED, not live</Badge>
+              <span className="text-muted-foreground">
                 {outcome.reason} Showing the saved agent run for {outcome.fixture}
                 {recorded?.recorded?.scan_id ? ` (scan ${recorded.recorded.scan_id})` : ""}.
               </span>
@@ -225,8 +216,7 @@ export function RunLive() {
         )}
         {outcome.kind === "idle" && selected && (
           <p className="text-sm text-muted-foreground">
-            Pick a repository and run it. {selected.expected_edges} edges will be walked and
-            checked by Cedar.
+            {selected.expected_edges} import edges will be walked and each one sent to Cedar.
           </p>
         )}
       </div>

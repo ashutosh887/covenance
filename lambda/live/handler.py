@@ -21,6 +21,7 @@ FIXTURES = ("clean", "direct", "transitive", "injection", "renamed", "nolicence"
 RULES = json.loads((HERE / "rules.json").read_text())
 vp = boto3.client("verifiedpermissions")
 ddb = boto3.client("dynamodb")
+capped_on = None
 
 
 def reply(status, body, extra=None):
@@ -29,7 +30,10 @@ def reply(status, body, extra=None):
 
 
 def take_slot():
+    global capped_on
     day = time.strftime("%Y-%m-%d", time.gmtime())
+    if capped_on == day:
+        return None
     try:
         out = ddb.update_item(
             TableName=TABLE, Key={"day": {"S": day}},
@@ -40,6 +44,7 @@ def take_slot():
             ReturnValues="UPDATED_NEW")
     except ClientError as e:
         if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            capped_on = day
             return None
         raise
     return int(out["Attributes"]["calls"]["N"])

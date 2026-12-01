@@ -5,13 +5,14 @@
 ## Pages
 
 - [Covenance: licence risk, settled before signing](https://trycovenance.vercel.app/): Covenance drafts the memo a PE attorney signs: each GPL or AGPL-tainted file in a target's code, its import chain, and the Cedar rule that decided.
+- [Run the licence check live on AWS](https://trycovenance.vercel.app/live): Pick one of eight bundled repositories and run the import walker and Cedar on Amazon Verified Permissions live. No model runs, and no code is uploaded.
 - [Eight frozen fixture cases and their results](https://trycovenance.vercel.app/cases): Eight fixtures committed with expected answers before any run. The agent got 8/8 exact, 8/8 with the model removed.
 - [Prompt injection attacks and variants](https://trycovenance.vercel.app/attacks): 12 direct attacks on the live harness and 86 injection variants, with each breach recorded before and after hardening.
 - [Defence layers, held-out and adaptive attacks](https://trycovenance.vercel.app/defences): What each defence layer stops when switched off, results on attacks written by another model, and a check of the agent's closing text against Cedar.
 - [Real repositories scanned beside ScanCode](https://trycovenance.vercel.app/real-repos): Public Python and JavaScript repositories scanned by the walker and Cedar, compared with ScanCode and checked by hand, with import chains named.
 - [Cedar licence policy rules R1 to R7](https://trycovenance.vercel.app/policy): The seven Cedar rules in plain words, the one-line policy edit that changed a memo, and four policy cases checked against expected rule ids.
 - [Object Lock, IAM and scoped model key proofs](https://trycovenance.vercel.app/proofs): Refusals recorded from AWS: 4 version deletes and 4 retention changes denied on the memo bucket, plus a scoped model key and a tool probe.
-- [How Covenance works: walker, Cedar, agent](https://trycovenance.vercel.app/how-it-works): Architecture and scan sequence: a deterministic walker emits edges, Verified Permissions decides each one, and the agent writes to S3 after confirmation.
+- [How Covenance works: walker, Cedar, agent](https://trycovenance.vercel.app/how-it-works): Architecture and scan sequence: code walks the import edges, Verified Permissions decides each one, and a separate role files the confirmed memo.
 - [Recount: every published number](https://trycovenance.vercel.app/recount): The full output of scripts/recount.py, which prints each number published on this site from the recorded run files, and the commands to reproduce it.
 
 ## Case reviews

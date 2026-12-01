@@ -7,6 +7,7 @@ import { Defences } from "@/pages/defences"
 import { Cases } from "@/pages/cases"
 import { Home } from "@/pages/home"
 import { HowItWorks } from "@/pages/how-it-works"
+import { Live } from "@/pages/live"
 import { NotFound } from "@/pages/not-found"
 import { Policy } from "@/pages/policy"
 import { Proofs } from "@/pages/proofs"
@@ -25,6 +26,8 @@ function Route({ path }: { path: string }) {
   switch (path) {
     case "/":
       return <Home />
+    case "/live":
+      return <Live />
     case "/cases":
       return <Cases />
     case "/attacks":
