@@ -2,6 +2,8 @@ import datetime
 import json
 import pathlib
 import re
+
+import boto3
 import subprocess
 import sys
 
@@ -23,7 +25,7 @@ def rows(name):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-ACCOUNT_ID = "960149837193"
+ACCOUNT_ID = boto3.client("sts", region_name="us-east-1").get_caller_identity()["Account"]
 ARN_ACCOUNT = re.compile(r"(arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:)\d{12}(:)")
 ACCESS_KEY = re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b")
 
