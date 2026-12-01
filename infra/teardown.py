@@ -85,6 +85,15 @@ def roles():
             log(f"deleted role {name}")
 
 
+def buckets():
+    s3 = boto3.resource("s3", region_name=REGION)
+    for b in s3.buckets.all():
+        if b.name.startswith(f"{PREFIX}-scans-"):
+            b.objects.all().delete()
+            b.delete()
+            log(f"deleted bucket {b.name}")
+
+
 def policy_stores():
     for s in vp.list_policy_stores()["policyStores"]:
         if (s.get("description") or "").startswith(PREFIX):
@@ -109,6 +118,7 @@ if __name__ == "__main__":
     gateways()
     functions()
     roles()
+    buckets()
     policy_stores()
     left = leftovers()
     print(json.dumps({"left": left}))

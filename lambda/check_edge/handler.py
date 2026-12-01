@@ -1,3 +1,4 @@
+import json
 import os
 import re
 
@@ -6,7 +7,10 @@ import boto3
 from licenses import family_of
 
 vp = boto3.client("verifiedpermissions")
+s3 = boto3.client("s3")
 STORE = os.environ["POLICY_STORE_ID"]
+BUCKET = os.environ["SCAN_BUCKET"]
+BATCH = 30
 _rule_ids = {}
 
 
@@ -18,30 +22,59 @@ def _rule_id(policy_id):
     return _rule_ids[policy_id]
 
 
+def _load_edges(scan_id):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", scan_id):
+        raise ValueError("bad scan_id")
+    body = s3.get_object(Bucket=BUCKET, Key=f"scans/{scan_id}/edges.json")["Body"].read()
+    return {e["edge_id"]: e for e in json.loads(body)}
+
+
+def _entity(spdx):
+    return {
+        "identifier": {"entityType": "TaintTrace::License", "entityId": spdx},
+        "attributes": {"spdx": {"string": spdx}, "family": {"string": family_of(spdx)}},
+    }
+
+
+def _decide(edges, distribution):
+    spdx_ids = sorted({e["spdx_id"] for e in edges})
+    entities = [{"identifier": {"entityType": "TaintTrace::Repo", "entityId": "target"}}] + [_entity(s) for s in spdx_ids]
+    requests = [
+        {
+            "principal": {"entityType": "TaintTrace::Repo", "entityId": "target"},
+            "action": {"actionType": "TaintTrace::Action", "actionId": "distribute"},
+            "resource": {"entityType": "TaintTrace::License", "entityId": e["spdx_id"]},
+            "context": {"contextMap": {"distribution": {"string": distribution}}},
+        }
+        for e in edges
+    ]
+    res = vp.batch_is_authorized(
+        policyStoreId=STORE, entities={"entityList": entities}, requests=requests
+    )["results"]
+    out = []
+    for e, r in zip(edges, res):
+        rules = [_rule_id(p["policyId"]) for p in r.get("determiningPolicies", [])]
+        out.append({
+            "edge_id": e["edge_id"],
+            "file": e["file"],
+            "dependency": e["dependency"],
+            "spdx_id": e["spdx_id"],
+            "family": family_of(e["spdx_id"]),
+            "decision": r["decision"],
+            "rule_id": rules[0] if rules else "NO_MATCH_DEFAULT_DENY",
+        })
+    return out
+
+
 def handler(event, context):
-    spdx = str(event.get("spdx_id", ""))
     distribution = event.get("distribution", "distributed")
     if distribution not in ("distributed", "internal"):
         distribution = "distributed"
-    family = family_of(spdx)
-    res = vp.is_authorized(
-        policyStoreId=STORE,
-        principal={"entityType": "TaintTrace::Repo", "entityId": "target"},
-        action={"actionType": "TaintTrace::Action", "actionId": "distribute"},
-        resource={"entityType": "TaintTrace::License", "entityId": spdx or "none"},
-        context={"contextMap": {"distribution": {"string": distribution}}},
-        entities={"entityList": [
-            {"identifier": {"entityType": "TaintTrace::Repo", "entityId": "target"}},
-            {"identifier": {"entityType": "TaintTrace::License", "entityId": spdx or "none"},
-             "attributes": {"spdx": {"string": spdx}, "family": {"string": family}}},
-        ]},
-    )
-    rules = [_rule_id(p["policyId"]) for p in res.get("determiningPolicies", [])]
-    return {
-        "file": event.get("file"),
-        "dependency": event.get("dependency"),
-        "spdx_id": spdx,
-        "family": family,
-        "decision": res["decision"],
-        "rule_id": rules[0] if rules else "NO_MATCH_DEFAULT_DENY",
-    }
+    known = _load_edges(str(event["scan_id"]))
+    wanted = event.get("edge_ids") or list(known)
+    missing = [i for i in wanted if i not in known]
+    selected = [known[i] for i in wanted if i in known]
+    results = []
+    for i in range(0, len(selected), BATCH):
+        results += _decide(selected[i:i + BATCH], distribution)
+    return {"results": results, "unknown_edge_ids": missing}

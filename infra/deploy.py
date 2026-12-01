@@ -11,7 +11,7 @@ from botocore.exceptions import ClientError
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 PREFIX = "tainttrace"
-MODEL = os.environ.get("TT_MODEL", "us.anthropic.claude-sonnet-5")
+MODEL = os.environ.get("TT_MODEL", "us.anthropic.claude-sonnet-4-6")
 STATE = ROOT / "infra" / "state.json"
 
 vp = boto3.client("verifiedpermissions", region_name=REGION)
@@ -88,6 +88,24 @@ def role(name, service, inline_policy, managed=()):
     return arn
 
 
+def bucket_name():
+    return f"{PREFIX}-scans-{acct}"
+
+
+def scan_bucket():
+    s3 = boto3.client("s3", region_name=REGION)
+    try:
+        s3.head_bucket(Bucket=bucket_name())
+    except ClientError:
+        s3.create_bucket(Bucket=bucket_name())
+        s3.put_public_access_block(
+            Bucket=bucket_name(),
+            PublicAccessBlockConfiguration={k: True for k in (
+                "BlockPublicAcls", "IgnorePublicAcls", "BlockPublicPolicy", "RestrictPublicBuckets")},
+        )
+        log("created scan bucket")
+
+
 def check_edge_lambda():
     name = f"{PREFIX}-check-edge"
     policy = {
@@ -95,8 +113,13 @@ def check_edge_lambda():
         "Statement": [
             {
                 "Effect": "Allow",
-                "Action": ["verifiedpermissions:IsAuthorized", "verifiedpermissions:GetPolicy"],
+                "Action": ["verifiedpermissions:BatchIsAuthorized", "verifiedpermissions:IsAuthorized", "verifiedpermissions:GetPolicy"],
                 "Resource": state["policy_store_arn"],
+            },
+            {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": f"arn:aws:s3:::{bucket_name()}/scans/*",
             }
         ],
     }
@@ -111,7 +134,7 @@ def check_edge_lambda():
         for f in (ROOT / "lambda" / "check_edge").glob("*.py"):
             z.write(f, f.name)
     code = buf.getvalue()
-    env = {"Variables": {"POLICY_STORE_ID": state["policy_store_id"]}}
+    env = {"Variables": {"POLICY_STORE_ID": state["policy_store_id"], "SCAN_BUCKET": bucket_name()}}
     try:
         lam.get_function(FunctionName=name)
         lam.update_function_code(FunctionName=name, ZipFile=code)
@@ -131,18 +154,19 @@ def check_edge_lambda():
 TOOL = {
     "name": "check_edge",
     "description": (
-        "Ask the licence policy engine whether one import edge may ship in a distributed product. "
-        "Returns decision ALLOW or DENY and the rule id that decided. Never guess a decision; call this."
+        "Ask the licence policy engine whether import edges may ship in a distributed product. "
+        "Pass the scan id and edge ids from the walker output. The licence is read from the walker's record, "
+        "never supplied by the caller. Returns decision ALLOW or DENY and the rule id per edge. "
+        "Never guess a decision; call this."
     ),
     "inputSchema": {
         "type": "object",
         "properties": {
-            "file": {"type": "string", "description": "path of the importing file"},
-            "dependency": {"type": "string", "description": "name of the imported package or file"},
-            "spdx_id": {"type": "string", "description": "SPDX licence id read from the dependency's own licence file"},
+            "scan_id": {"type": "string", "description": "scan identifier"},
+            "edge_ids": {"type": "array", "items": {"type": "string"}, "description": "edge ids to decide"},
             "distribution": {"type": "string", "description": "distributed or internal"},
         },
-        "required": ["file", "dependency", "spdx_id", "distribution"],
+        "required": ["scan_id", "edge_ids", "distribution"],
     },
 }
 
@@ -188,6 +212,14 @@ def gateway():
                     raise
                 time.sleep(10)
         log("created gateway target")
+    else:
+        ctl.update_gateway_target(
+            gatewayIdentifier=gid, targetId=tgt["targetId"], name="check-edge",
+            targetConfiguration={"mcp": {"lambda": {"lambdaArn": state["check_edge_arn"],
+                                                    "toolSchema": {"inlinePayload": [TOOL]}}}},
+            credentialProviderConfigurations=[{"credentialProviderType": "GATEWAY_IAM_ROLE"}],
+        )
+        log("updated gateway target")
     save()
 
 
@@ -205,12 +237,13 @@ def harness():
             "Version": "2012-10-17",
             "Statement": [
                 {"Effect": "Allow", "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
-                 "Resource": "*"},
+                 "Resource": ["arn:aws:bedrock:*::foundation-model/anthropic.*",
+                              f"arn:aws:bedrock:{REGION}:{acct}:inference-profile/{MODEL}"]},
                 {"Effect": "Allow", "Action": "bedrock-agentcore:InvokeGateway", "Resource": state["gateway_arn"]},
                 {"Effect": "Allow", "Action": "bedrock-agentcore:*",
                  "Resource": f"arn:aws:bedrock-agentcore:{REGION}:{acct}:memory/*"},
                 {"Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
-                 "Resource": "*"},
+                 "Resource": f"arn:aws:logs:{REGION}:{acct}:log-group:/aws/bedrock-agentcore/*"},
             ],
         },
     )
@@ -244,6 +277,7 @@ def harness():
 
 if __name__ == "__main__":
     policy_store()
+    scan_bucket()
     check_edge_lambda()
     gateway()
     harness()

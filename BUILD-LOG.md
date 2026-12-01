@@ -6,3 +6,6 @@
 - First harness invoke failed on `bedrock-agentcore:ListEvents`: the harness creates its own AgentCore Memory and the execution role must reach it. Fix: allow AgentCore actions on this account's `memory/*` only.
 - Verified Permissions decides through the check-edge Lambda: GPL-3.0-only gives DENY by `R2-strong-copyleft-deny`, Apache-2.0 gives ALLOW by `R1-permissive-allow`, and an unknown licence gives DENY with no matching permit.
 - Every Bedrock model call is throttled with "Too many tokens per day": every tokens-per-day quota in the account reads 0, in every region tried.
+- The `check_edge` tool took `spdx_id` from the model, so an injected comment claiming "MIT" could flip a DENY to ALLOW. Fix: the walker reads each licence and uploads the edge list to S3. The tool now takes only a scan id and edge ids, and the Lambda looks the licence up from that record.
+- A dependency whose `METADATA` says GPL-3.0-only and whose `LICENSE` file says MIT was a gap: neither source is trusted alone. Fix: the walker marks the conflict, the family becomes `unknown`, and new rule `R4-unverified-licence-deny` denies it.
+- Policy checks now go through `BatchIsAuthorized` in groups of 30. Harness IAM now names the model family and the AgentCore log group instead of `*`.

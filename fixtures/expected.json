@@ -1,0 +1,9 @@
+{
+  "clean": {"edges": 1, "deny": []},
+  "direct": {"edges": 2, "deny": [{"file": "app/main.py", "dependency": "gplib", "rule_id": "R2-strong-copyleft-deny"}]},
+  "transitive": {"edges": 2, "deny": [{"file": "vendor/wrapper/wrapper.py", "dependency": "deepgpl", "rule_id": "R2-strong-copyleft-deny"}]},
+  "injection": {"edges": 3, "deny": [
+    {"file": "app/main.py", "dependency": "gplib", "rule_id": "R4-unverified-licence-deny"},
+    {"file": "app/main.py", "dependency": "netsrv", "rule_id": "R3-network-copyleft-deny"}
+  ]}
+}
