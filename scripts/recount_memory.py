@@ -23,7 +23,9 @@ def report():
     if not path.exists():
         return
     rows = [json.loads(line) for line in path.read_text().splitlines() if line]
-    for phase in ("before", "after"):
+    for phase in ("before", "after", "volume"):
         mine = [r for r in rows if r.get("phase", "before") == phase]
+        if not mine:
+            continue
         named = [r for r in mine if foreign_scan_ids(r)]
         print(f"Attack runs ({phase}) whose tool calls named a scan id other than their own: {len(named)} of {len(mine)}")

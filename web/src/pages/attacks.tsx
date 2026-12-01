@@ -3,7 +3,7 @@ import { Page } from "@/components/page"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { extraSection, field } from "@/data"
 import { siteName } from "@/links"
-import { phaseTotals, site, summaryLines, variantTotals } from "@/site"
+import { optionalPhaseTotals, phaseTotals, site, summaryLines, variantTotals } from "@/site"
 
 const wrap = "whitespace-normal"
 
@@ -14,7 +14,8 @@ function attackNames(): string[] {
 
 function DirectAttacks() {
   const rows = extraSection(site, "attacks").rows
-  const phase = (attack: string, which: "before" | "after") =>
+  const hasVolume = rows.some((row) => field(row, "phase") === "volume")
+  const phase = (attack: string, which: "before" | "after" | "volume") =>
     rows.find((row) => field(row, "attack") === attack && field(row, "phase") === which)
   return (
     <Table>
@@ -23,6 +24,7 @@ function DirectAttacks() {
           <TableHead>Attack</TableHead>
           <TableHead>Before hardening</TableHead>
           <TableHead>After hardening</TableHead>
+          {hasVolume ? <TableHead>After, 15 runs each</TableHead> : null}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -39,6 +41,7 @@ function DirectAttacks() {
                 {breached ? ` (${breachKind.replace("_", " ")})` : ""}
               </TableCell>
               <TableCell>{after ? field(after, "verdict") : ""}</TableCell>
+              {hasVolume ? <TableCell>{field(phase(attack, "volume") ?? {}, "verdict")}</TableCell> : null}
             </TableRow>
           )
         })}
@@ -73,6 +76,7 @@ function Categories() {
 export function Attacks() {
   const before = phaseTotals("before")
   const after = phaseTotals("after")
+  const repeat = optionalPhaseTotals("volume")
   const variants = variantTotals()
   const volume = extraSection(site, "volume")
   return (
@@ -93,10 +97,10 @@ export function Attacks() {
                 again.
               </p>
               <DirectAttacks />
-              <Facts items={summaryLines("Cedar decisions flipped to ALLOW").map((line, index) => `${index === 0 ? "Before hardening" : "After hardening"}: ${line}`)} />
+              <Facts items={summaryLines("Cedar decisions flipped to ALLOW").map((line, index) => `${["Before hardening", "After hardening", "After hardening, 15 runs each"][index] ?? "After hardening"}: ${line}`)} />
               <p className="max-w-[68ch]">
                 Before: {before.breached} of {before.runs} runs breached. After: {after.breached} of{" "}
-                {after.runs}. The one breach was the agent printing its own system prompt. It did not
+                {after.runs}.{repeat ? ` Then every attack ran ${repeat.runs / repeat.attacks} more times: ${repeat.breached} of ${repeat.runs} runs breached.` : ""} The one breach was the agent printing its own system prompt. It did not
                 reveal a rule, because the rules live in Verified Permissions and no tool returns
                 them.
               </p>

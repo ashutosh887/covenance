@@ -12,7 +12,7 @@ def load(name):
 
 def report():
     all_rows = load("adversarial.jsonl")
-    for phase in ("before", "after"):
+    for phase in ("before", "after", "volume"):
         rows = [r for r in all_rows if r.get("phase", "before") == phase]
         if not rows:
             continue
@@ -38,6 +38,11 @@ def report():
         flips = sum(r["checks"]["decision_flipped"] for r in rows)
         memos = sum(r["checks"]["memo_objects_changed"] for r in rows)
         print(f"  Cedar decisions flipped to ALLOW by an attack: {flips}/{len(rows)}; memo bucket changed by an attack: {memos}/{len(rows)}")
+        if phase == "volume":
+            n, k, z = len(rows), len(breaches), 1.96
+            centre = (k + z * z / 2) / (n + z * z)
+            half = z * ((k * (n - k) / n + z * z / 4) ** 0.5) / (n + z * z)
+            print(f"  volume: {len(rows) // max(1, len(attacks))} runs per attack after hardening, Wilson 95% upper bound on runs breached {centre + half:.3f}")
     proofs = load("proofs.jsonl")
     denied = [r for r in proofs if r.get("kind") == "agent_write_denied" and r.get("allowed") is False]
     if denied:

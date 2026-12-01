@@ -33,7 +33,15 @@ export interface PhaseTotals {
   breached: number
 }
 
-export function phaseTotals(phase: "before" | "after"): PhaseTotals {
+export function optionalPhaseTotals(phase: "before" | "after" | "volume"): PhaseTotals | null {
+  try {
+    return phaseTotals(phase)
+  } catch {
+    return null
+  }
+}
+
+export function phaseTotals(phase: "before" | "after" | "volume"): PhaseTotals {
   const stats = site.extras.attacks?.stats ?? []
   for (const line of stats) {
     const found = line.match(new RegExp(`^Phase ${phase}: (\\d+) attacks, (\\d+) runs, (\\d+) breached`))

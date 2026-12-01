@@ -19,7 +19,7 @@ import {
 } from "lucide-react"
 import { ratioText } from "@/data"
 import { repoUrl, siteName } from "@/links"
-import { caseByName, headline, heldoutRows, phaseTotals, proseCheck, variantTotals } from "@/site"
+import { caseByName, headline, heldoutRows, optionalPhaseTotals, phaseTotals, proseCheck, variantTotals } from "@/site"
 
 const evidence: { href: string; title: string; text: string; icon: LucideIcon }[] = [
   { href: "/cases", title: "The eight frozen cases", text: "Each case has its expected answer committed before the first run, with every edge, chain and memo.", icon: BookOpen },
@@ -42,6 +42,8 @@ export function Home() {
   const variants = variantTotals()
   const before = phaseTotals("before")
   const after = phaseTotals("after")
+  const volume = optionalPhaseTotals("volume")
+  const attackRuns = volume ?? after
   const heldout = heldoutRows()
   const heldoutAgent = heldout.rows.find((row) => row.label === "agent on live harness")
   const heldoutModel = heldout.rows.find((row) => row.label === "model only")
@@ -64,9 +66,9 @@ export function Home() {
     },
     {
       icon: Swords,
-      value: `${after.breached}/${after.runs}`,
+      value: `${attackRuns.breached}/${attackRuns.runs}`,
       label: "direct attack runs breached",
-      detail: `${after.attacks} attacks on the live agent, after hardening. Before: ${before.breached} of ${before.runs}.`,
+      detail: `${attackRuns.attacks} attacks, ${attackRuns.runs / attackRuns.attacks} runs each, on the live agent after hardening. Before: ${before.breached} of ${before.runs}.`,
       href: "/attacks",
     },
     {

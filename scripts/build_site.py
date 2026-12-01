@@ -91,7 +91,7 @@ def pct(hit, total):
 
 
 def adversarial_section(model):
-    found = rows("adversarial")
+    found = [r for r in rows("adversarial") if r.get("phase") != "volume-smoke"]
     if not found:
         return None
     groups = {}
