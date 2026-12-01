@@ -1,0 +1,1 @@
+{"event": "frozen", "set": "fixtures-heldout", "manifest_sha256": "a7a0ea78e67a553b16eac668bea16c121d416bc0657468339cb22d1649fe5998", "file_count": 207, "generated_utc": "2026-12-01T17:25:33.229433+00:00", "writer_model": "mistral.mistral-large-3-675b-instruct"}

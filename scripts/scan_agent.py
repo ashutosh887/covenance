@@ -7,6 +7,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from invoke_harness import invoke_with_retry
+from prose_check import report as check_prose
 from scan_common import finalize, new_scan_id, prepare, repo_text
 
 MODEL = os.environ.get("TT_MODEL", "openai.gpt-oss-120b")
@@ -27,11 +28,12 @@ def scan(fixture, mode, root=None, context=None):
     events, attempts, failures = invoke_with_retry(prompt)
     answer = tool_answer(events)
     done = finalize(scan_id)
+    prose = check_prose(answer, done["results"])
     return {"fixture": fixture, "mode": mode, "model": MODEL, "scan_id": scan_id,
             "seconds": round(time.time() - started, 3), "edges": len(edges),
             "attempts": attempts, "retry_failures": failures,
             "agent_checked": done["agent_checked"], "gate_checked": done["gate_checked"],
-            "results": done["results"], "memo": done["memo"], "screen": done["screen"], "answer": answer}
+            "results": done["results"], "memo": done["memo"], "screen": done["screen"], "answer": answer, "prose_check": prose}
 
 
 if __name__ == "__main__":

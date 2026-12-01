@@ -56,6 +56,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://trycovenance.vercel.app/defences</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://trycovenance.vercel.app/real-repos</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
