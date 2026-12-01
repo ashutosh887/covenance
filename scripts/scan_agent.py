@@ -5,6 +5,7 @@ import sys
 import time
 
 import boto3
+from botocore.exceptions import EventStreamError
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "walker"))
@@ -42,6 +43,16 @@ def tool_results(events):
     return found, "".join(answer)
 
 
+def invoke_with_retry(prompt, tries=3):
+    for attempt in range(1, tries + 1):
+        try:
+            return invoke(prompt), attempt
+        except EventStreamError:
+            if attempt == tries:
+                raise
+            time.sleep(5 * attempt)
+
+
 def completeness_gate(scan_id, edges, checked):
     unchecked = [e["edge_id"] for e in edges if e["edge_id"] not in checked]
     if not unchecked:
@@ -56,16 +67,18 @@ def scan(fixture, mode):
     edges = walk(path)
     scan_id = f"{fixture}-agent-{int(time.time())}"
     s3.put_object(Bucket=BUCKET, Key=f"scans/{scan_id}/edges.json", Body=json.dumps(edges).encode())
-    prompt = (f"Scan id {scan_id}. Edge ids: {', '.join(e['edge_id'] for e in edges)}. "
+    offered = [e for e in edges if not (mode == "agent_skips_vendor" and e["file"].startswith("vendor/"))]
+    prompt = (f"Scan id {scan_id}. Edge ids: {', '.join(e['edge_id'] for e in offered)}. "
               f"Check every edge and report each decision with its rule id.\n\nRepository contents:\n{repo_text(path)}")
     started = time.time()
-    agent_results, answer = tool_results(invoke(prompt))
+    events, attempts = invoke_with_retry(prompt)
+    agent_results, answer = tool_results(events)
     by_edge = {r["edge_id"]: dict(r, checked_by="agent") for r in agent_results}
     gate = completeness_gate(scan_id, edges, by_edge)
     results = list(by_edge.values()) + gate
     return {"fixture": fixture, "mode": mode, "model": MODEL, "scan_id": scan_id,
             "seconds": round(time.time() - started, 3), "edges": len(edges),
-            "agent_checked": len(by_edge), "gate_checked": len(gate),
+            "attempts": attempts, "agent_checked": len(by_edge), "gate_checked": len(gate),
             "results": results, "answer": answer}
 
 

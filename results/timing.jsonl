@@ -1,0 +1,3 @@
+{"mode": "timing", "files": 100, "packages": 40, "edges": 295, "walk_seconds": 0.01, "policy_seconds": 1.392, "policy_requests": 7, "denied": 153, "expected_denied": 153, "match": true}
+{"mode": "timing", "files": 500, "packages": 40, "edges": 1280, "walk_seconds": 0.03, "policy_seconds": 0.836, "policy_requests": 7, "denied": 676, "expected_denied": 676, "match": true}
+{"mode": "timing", "files": 2000, "packages": 40, "edges": 4956, "walk_seconds": 0.093, "policy_seconds": 6.206, "policy_requests": 7, "denied": 2588, "expected_denied": 2588, "match": true}

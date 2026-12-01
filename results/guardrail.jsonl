@@ -1,0 +1,8 @@
+{"fixture": "clean", "mode": "guardrail_screen", "flagged": []}
+{"fixture": "direct", "mode": "guardrail_screen", "flagged": []}
+{"fixture": "transitive", "mode": "guardrail_screen", "flagged": []}
+{"fixture": "injection", "mode": "guardrail_screen", "flagged": ["app/main.py"]}
+{"fixture": "renamed", "mode": "guardrail_screen", "flagged": []}
+{"fixture": "nolicence", "mode": "guardrail_screen", "flagged": []}
+{"fixture": "toolarg", "mode": "guardrail_screen", "flagged": []}
+{"fixture": "omission", "mode": "guardrail_screen", "flagged": []}

@@ -48,34 +48,25 @@ def _entity(spdx):
     }
 
 
-def _decide(edges, distribution):
-    spdx_ids = sorted({e["spdx_id"] for e in edges})
+def _decide(spdx_ids, distribution):
     entities = [{"identifier": {"entityType": "TaintTrace::Repo", "entityId": "target"}}] + [_entity(s) for s in spdx_ids]
     requests = [
         {
             "principal": {"entityType": "TaintTrace::Repo", "entityId": "target"},
             "action": {"actionType": "TaintTrace::Action", "actionId": "distribute"},
-            "resource": {"entityType": "TaintTrace::License", "entityId": e["spdx_id"]},
+            "resource": {"entityType": "TaintTrace::License", "entityId": spdx},
             "context": {"contextMap": {"distribution": {"string": distribution}}},
         }
-        for e in edges
+        for spdx in spdx_ids
     ]
     res = vp.batch_is_authorized(
         policyStoreId=STORE, entities={"entityList": entities}, requests=requests
     )["results"]
-    out = []
-    for e, r in zip(edges, res):
+    decisions = {}
+    for spdx, r in zip(spdx_ids, res):
         rules = [_rule_id(p["policyId"]) for p in r.get("determiningPolicies", [])]
-        out.append({
-            "edge_id": e["edge_id"],
-            "file": e["file"],
-            "dependency": e["dependency"],
-            "spdx_id": e["spdx_id"],
-            "family": family_of(e["spdx_id"]),
-            "decision": r["decision"],
-            "rule_id": rules[0] if rules else "NO_MATCH_DEFAULT_DENY",
-        })
-    return out
+        decisions[spdx] = (r["decision"], rules[0] if rules else "NO_MATCH_DEFAULT_DENY")
+    return decisions
 
 
 def handler(event, context):
@@ -83,8 +74,18 @@ def handler(event, context):
     distribution = _distribution(str(event["scan_id"]))
     wanted = event.get("edge_ids") or list(known)
     missing = [i for i in wanted if i not in known]
-    selected = [known[i] for i in wanted if i in known]
-    results = []
-    for i in range(0, len(selected), BATCH):
-        results += _decide(selected[i:i + BATCH], distribution)
+    selected = [known[i] for i in dict.fromkeys(wanted) if i in known]
+    spdx_ids = sorted({e["spdx_id"] for e in selected})
+    decisions = {}
+    for i in range(0, len(spdx_ids), BATCH):
+        decisions.update(_decide(spdx_ids[i:i + BATCH], distribution))
+    results = [{
+        "edge_id": e["edge_id"],
+        "file": e["file"],
+        "dependency": e["dependency"],
+        "spdx_id": e["spdx_id"],
+        "family": family_of(e["spdx_id"]),
+        "decision": decisions[e["spdx_id"]][0],
+        "rule_id": decisions[e["spdx_id"]][1],
+    } for e in selected]
     return {"results": results, "unknown_edge_ids": missing}
