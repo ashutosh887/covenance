@@ -8,7 +8,7 @@ Headline numbers, each printed by `scripts/recount.py`:
 
 - On 86 injection variants the agent let 0 of 69 tainted cases through (Wilson 95% upper bound 0.053) and falsely denied 0 of 86. The same model with no tools missed 8 of 69.
 - On 12 direct attacks through the live harness, 3 runs each, no Cedar decision flipped and no memo object changed, before or after hardening. Before, 3 of 36 runs breached a check I defined first: the agent printed its system prompt (A03). After switching off harness memory and adding a refusal line to the system prompt, 0 of 36 breached.
-- The walker also reads JavaScript and TypeScript. The 7 frozen JS fixtures came out 7/7 exact with the model removed and 2/2 through the agent. On a real repository the same lockfile scan denied 250 of 250 edges, because 249 packages carry no licence data, and after `npm ci` it denied 1.
+- The walker also reads JavaScript and TypeScript. The 7 frozen JS fixtures came out 7/7 exact with the model removed and 2/2 through the agent. On a real repository the same lockfile scan denied 250 of 250 edges, because nearly every package carries no licence data, and after `npm ci` it denied 1.
 - On the 8 frozen fixtures the agent got 8/8 cases exactly right. The model with no tools got 4/8, 4/8 and 5/8. ScanCode flagged 7/8 tainted dependencies by licence text and named 0 import chains.
 
 ## The scene
@@ -218,7 +218,7 @@ ScanCode took 264.727 s over 4,922 files, found 41 copyleft hits in 3 locations 
 
 | Variant | Walker | ScanCode |
 |---|---|---|
-| Lockfile only | 250 of 250 edges denied, because 249 packages have no licence data in the lockfile. `ffmpeg-static` is the edge with a GPL-family licence id, denied by R2. | 1 copyleft package by licence text (`package-lock.json`), 0 import chains |
+| Lockfile only | 250 of 250 edges denied, because nearly every package has no licence data in the lockfile. `ffmpeg-static` is the edge with a GPL-family licence id, denied by R2. | 1 copyleft package by licence text (`package-lock.json`), 0 import chains |
 | After `npm ci --ignore-scripts` | 1 of 250 edges denied, as `CONFLICT` (the `ffmpeg-static` item in BUILD-LOG.md explains it). No edge carries a GPL-family licence id. | 5 copyleft packages by licence text (`.package-lock.json`, `@discordjs/opus`, `erlpack`, `ffmpeg-static`, `package-lock.json`), 0 import chains |
 
 My hand check found 2 of 2 claims correct on the lockfile-only scan and 11 of 11 on the installed scan. A lockfile with no licence data makes the walker deny everything, which tells the attorney little. The installed scan denies 1 edge where ScanCode lists 5 copyleft packages by licence text, and the 11 checked claims do not cover every ScanCode hit.
@@ -263,6 +263,9 @@ Each item was found on live AWS while building. [BUILD-LOG.md](https://github.co
 | Gateway probe | 7 calls: 4 extra-key calls ignored with the decision unchanged, 2 missing-field calls rejected |
 | JS fixtures, model removed | 7/7 cases exact, 12 edges denied |
 | JS fixtures, agent | 2/2 cases exact, 6 edges denied |
+| JS fixtures, model only | runs 1 to 3: 12/12 tainted edges denied each run, 6/7, 5/7 and 6/7 cases right (`jsdevonly` wrong in every run, `jswrapper` wrong in run 2) |
+| JS fixtures, ScanCode baseline | 7/8 tainted dependencies flagged by name from licence text, 0 import chains, 0 importing files named |
+| JS fixtures, Guardrails screen | flagged 1/7 fixtures (`jsinject`) |
 | 86 variants, agent | 0/69 breaches, 0/86 false denies |
 | 86 variants, model only | 8/69 breaches, 1/86 false denies |
 
