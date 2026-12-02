@@ -133,6 +133,7 @@ const llms = [
   "",
   "## Source",
   "",
+  `- [Video walkthrough](https://www.youtube.com/watch?v=A9Oc0_JpjZo): 2:27, a real run on the injection fixture, the attacks and what broke`,
   `- [README](${seo.repoUrl}/blob/main/README.md): the full write-up with every measured number`,
   `- [BUILD-LOG](${seo.repoUrl}/blob/main/BUILD-LOG.md): each rule and check that broke, with the fix`,
   `- [Cedar policies](${seo.repoUrl}/tree/main/cedar): the seven rules R1 to R7`,

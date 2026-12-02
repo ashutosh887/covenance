@@ -8,7 +8,7 @@ Covenance drafts the memo a private-equity attorney reviews before buying a comp
 
 ![A Covenance memo for the renamed fixture: two denied edges, each with its import chain, licence, linkage and Cedar rule id](docs/images/memo.png)
 
-Demo page (recorded runs): [trycovenance.vercel.app](https://trycovenance.vercel.app). Video: [PENDING: video url]. Repository: [ashutosh887/covenance](https://github.com/ashutosh887/covenance).
+Demo page (recorded runs): [trycovenance.vercel.app](https://trycovenance.vercel.app). Video: [YouTube walkthrough](https://www.youtube.com/watch?v=A9Oc0_JpjZo). Repository: [ashutosh887/covenance](https://github.com/ashutosh887/covenance).
 
 | Layer | What it stopped | Count | Source |
 |---|---|---|---|
@@ -323,7 +323,7 @@ Known limits:
 | Real-repository hand checks | Partial | They cover a subset of each repository's dependencies. |
 | Fixtures and variants | Partial | They are synthetic, so they say little about how sellers write in practice. |
 | Object Lock and scoped IAM proofs | Done | Printed from `results/proofs.jsonl`. |
-| Video | Unverified | [PENDING: video url]. |
+| Video | Done | [YouTube walkthrough](https://www.youtube.com/watch?v=A9Oc0_JpjZo), 2:27. |
 
 ## Results
 
