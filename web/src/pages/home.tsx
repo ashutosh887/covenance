@@ -87,10 +87,10 @@ export function Home() {
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
             <div>
               <h1 id="hero-title" className="max-w-[18ch] text-4xl leading-[1.08] sm:text-5xl">
-                Find the GPL in a company's code before you buy it.
+                Find the licence risk in a company's code before you buy it.
               </h1>
               <p className="mt-5 max-w-[56ch] text-lg text-muted-foreground">
-                {siteName} drafts the memo a private-equity attorney signs: each GPL or AGPL file in the
+                Some open-source licences force a buyer to publish its own code. {siteName} drafts the memo a private-equity attorney signs: each GPL or AGPL file in the
                 target's repository, the import chain that reaches it, and the Cedar rule that decided.
                 Code walks the imports and Amazon Verified Permissions says ALLOW or DENY. The model
                 only runs the tools.

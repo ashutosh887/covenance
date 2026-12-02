@@ -118,8 +118,8 @@ const staticPages: Record<string, StaticPage> = {
   "/": {
     title: "Covenance: licence risk, settled before signing",
     description:
-      "Covenance drafts the memo a PE attorney signs: each GPL or AGPL-tainted file in a target's code, its import chain, and the Cedar rule that decided.",
-    headline: "Covenance: code decides each licence verdict, the model orchestrates",
+      "An AI agent that checks a company's code for open-source licence risk before an acquisition. Code finds each licence and AWS policy makes each call.",
+    headline: "Covenance: find the licence risk in a company's code before you buy it",
     crumbs: [],
   },
   "/live": {
