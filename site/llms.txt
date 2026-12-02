@@ -29,6 +29,8 @@
 ## Source
 
 - [Video walkthrough](https://www.youtube.com/watch?v=A9Oc0_JpjZo): 2:27, a real run on the injection fixture, the attacks and what broke
+- [Project post](https://builder.aws.com/project/3Mu06SP5n0yN5LU42WrbYde6xJl/covenance-an-ai-agent-that-checks-a-companys-code-for-open-source-licence-risk-before-you-buy-it-without-taking-the-sellers-word-for-it): the AWS Builder Center submission
+- [Article](https://builder.aws.com/content/3Mu7WZcjS0QyKAN3Fa9uwRRkaEW/how-i-built-an-ai-agent-on-amazon-bedrock-that-checks-a-companys-code-for-licence-risk-without-taking-the-sellers-word-for-it): how it was built on Amazon Bedrock AgentCore and Verified Permissions
 - [README](https://github.com/ashutosh887/covenance/blob/main/README.md): the full write-up with every measured number
 - [BUILD-LOG](https://github.com/ashutosh887/covenance/blob/main/BUILD-LOG.md): each rule and check that broke, with the fix
 - [Cedar policies](https://github.com/ashutosh887/covenance/tree/main/cedar): the seven rules R1 to R7

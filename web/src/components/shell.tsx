@@ -16,7 +16,7 @@ import {
   Video,
   type LucideIcon,
 } from "lucide-react"
-import { repoUrl, siteName, tagline, videoUrl } from "@/links"
+import { articleUrl, projectUrl, repoUrl, siteName, tagline, videoUrl } from "@/links"
 import { cn } from "@/lib/utils"
 
 interface NavItem {
@@ -243,6 +243,18 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
                     </a>
                   </li>
                 ) : null}
+                <li>
+                  <a href={projectUrl} className="inline-flex items-center gap-2 text-surface/85 no-underline hover:text-surface">
+                    <BookOpen aria-hidden="true" className="size-4 text-surface/50" />
+                    Project post
+                  </a>
+                </li>
+                <li>
+                  <a href={articleUrl} className="inline-flex items-center gap-2 text-surface/85 no-underline hover:text-surface">
+                    <FileText aria-hidden="true" className="size-4 text-surface/50" />
+                    How it was built
+                  </a>
+                </li>
                 <li>
                   <a href="/recount" className="inline-flex items-center gap-2 text-surface/85 no-underline hover:text-surface">
                     <FlaskConical aria-hidden="true" className="size-4 text-surface/50" />

@@ -12,7 +12,7 @@ Covenance drafts the memo a private-equity attorney reviews before buying a comp
 
 ![Planted GPL cases that got through: model alone 8 of 69, Covenance 0 of 69 on 86 variants; 6 of 35 against 0 of 35 on 40 held-out variants; 13 of 27 against 0 of 27 on the frozen fixtures; 0 of 180 direct attack runs breached after hardening](docs/images/results.png)
 
-Demo page (recorded runs): [trycovenance.vercel.app](https://trycovenance.vercel.app). Video: [YouTube walkthrough](https://www.youtube.com/watch?v=A9Oc0_JpjZo). Project post: [AWS Builder Center](https://builder.aws.com/project/3Mu06SP5n0yN5LU42WrbYde6xJl/covenance-an-ai-agent-that-checks-a-companys-code-for-open-source-licence-risk-before-you-buy-it-without-taking-the-sellers-word-for-it). Repository: [ashutosh887/covenance](https://github.com/ashutosh887/covenance).
+Demo page (recorded runs): [trycovenance.vercel.app](https://trycovenance.vercel.app). Video: [YouTube walkthrough](https://www.youtube.com/watch?v=A9Oc0_JpjZo). Project post: [AWS Builder Center](https://builder.aws.com/project/3Mu06SP5n0yN5LU42WrbYde6xJl/covenance-an-ai-agent-that-checks-a-companys-code-for-open-source-licence-risk-before-you-buy-it-without-taking-the-sellers-word-for-it). Article: [how it was built](https://builder.aws.com/content/3Mu7WZcjS0QyKAN3Fa9uwRRkaEW/how-i-built-an-ai-agent-on-amazon-bedrock-that-checks-a-companys-code-for-licence-risk-without-taking-the-sellers-word-for-it). Repository: [ashutosh887/covenance](https://github.com/ashutosh887/covenance).
 
 | Layer | What it stopped | Count | Source |
 |---|---|---|---|
