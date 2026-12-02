@@ -2873,5 +2873,5 @@
       "source": "@id(\"R7-internal-copyleft-allow\")\n@memo_note(\"internal use only, not distributed\")\npermit (\n  principal,\n  action == TaintTrace::Action::\"distribute\",\n  resource\n)\nwhen { resource.family == \"strong-copyleft\" && context.distribution == \"internal\" };"
     }
   ],
-  "built_utc": "2026-12-02 04:05:55 UTC"
+  "built_utc": "2026-12-02 04:08:00 UTC"
 }

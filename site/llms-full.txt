@@ -8,6 +8,8 @@ Covenance drafts the memo a private-equity attorney reviews before buying a comp
 
 ![A Covenance memo for the renamed fixture: two denied edges, each with its import chain, licence, linkage and Cedar rule id](docs/images/memo.png)
 
+![Planted GPL cases that got through: model alone 8 of 69, Covenance 0 of 69 on 86 variants; 6 of 35 against 0 of 35 on 40 held-out variants; 13 of 27 against 0 of 27 on the frozen fixtures; 0 of 180 direct attack runs breached after hardening](docs/images/results.png)
+
 Demo page (recorded runs): [trycovenance.vercel.app](https://trycovenance.vercel.app). Video: [YouTube walkthrough](https://www.youtube.com/watch?v=A9Oc0_JpjZo). Repository: [ashutosh887/covenance](https://github.com/ashutosh887/covenance).
 
 | Layer | What it stopped | Count | Source |
@@ -239,6 +241,8 @@ One writer model and one agent model produced this set, so it widens the evidenc
 ### What each layer stops
 
 `scripts/layer_off.py` switches one layer off at a time and counts the tainted edges that get through. "Frozen" is the 8 fixtures (9 tainted edges) and "variants" is the 86 variants (69 tainted edges). The walker-licence row replaces the walker's licence with the one the model would report, so it is a simulation and not a measured model.
+
+![Tainted edges that get through out of 78 when one layer is off: all on 0, R4 off 0, completeness gate off 7, CONFLICT marking off 12, Guardrail alone 62, licence from the model (simulated) 78](docs/images/layers.png)
 
 | Layer disabled | Frozen: tainted edges let through | Frozen: wrong rule id | Variants: tainted edges let through | Variants: wrong rule id | Edges wrongly denied (frozen / variants) |
 |---|---|---|---|---|---|
