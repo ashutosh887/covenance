@@ -1,4 +1,4 @@
-# Covenance: a seller's code comment told the AI the GPL library was fine. Cedar denied it, and 0 of 69 planted GPL cases got through
+# Covenance: a seller hid GPL code behind fake MIT notes. The model alone missed 8 of 69. With Cedar deciding, 0 got through
 
 *Licence risk, settled before signing.*
 
